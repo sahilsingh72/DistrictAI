@@ -1,0 +1,283 @@
+@extends('layouts.app')
+
+@section('title', 'District Details')
+@section('page-title', 'District | Details')
+
+@section('content')
+
+    <div class="p-6">
+
+        <div class="px-6 py-4 flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-semibold text-gray-800">
+                    {{ $district->DSM_DSNM }} - Training Details
+                </h2>
+                <p class="text-sm text-gray-500 mt-1">
+                    Complete upload evidence for AI Training Program
+                </p>
+            </div>
+            <p class="text-sm font-medium opacity-80 badge bg-yellow-300 text-yellow-600 mt-2 inline-block p-2 rounded-md">
+                Training Date:
+                {{ $district->DSM_training_date
+                    ? \Carbon\Carbon::parse($district->DSM_training_date)->format('d M Y')
+                    : 'Not Scheduled' }}
+            </p>
+        </div>
+
+        @if(Auth::user()->role_id != 1 )
+            @if ($coordinators->count() > 0)
+                <div class="bg-white rounded-xl shadow-xl border border-gray-200 p-6 mb-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2"><i class="fas fa-user-tie text-indigo-600"></i>District Coordinators</h3>
+                        <span class="text-xs bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full">
+                            {{ $coordinators->count() }} Assigned
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        @foreach($coordinators as $coordinator)
+                            <div class="group relative bg-gradient-to-br from-indigo-50 to-white 
+                                        border border-indigo-100 rounded-2xl p-5 
+                                        shadow-md hover:shadow-2xl transition duration-500 
+                                        hover:-translate-y-2">
+
+                                {{-- Glow Overlay --}}
+                                <div class="absolute inset-0 bg-indigo-100 opacity-0 group-hover:opacity-10 rounded-2xl transition"></div>
+
+                                <div class="relative z-10">
+
+                                    <div class="flex items-center gap-4">
+
+                                        {{-- Profile Image --}}
+                                        <div class="relative">
+                                            @if($coordinator->photo)
+                                                <img src="{{ asset('storage/'.$coordinator->photo) }}"
+                                                    class="w-16 h-16 rounded-full object-cover border-4 border-white shadow-md">
+                                            @else
+                                                <div class="w-16 h-16 rounded-full bg-indigo-200 
+                                                            flex items-center justify-center text-indigo-700 font-bold text-xl">
+                                                    {{ strtoupper(substr($coordinator->coordinator_name,0,1)) }}
+                                                </div>
+                                            @endif
+                                        </div>
+
+                                        <div>
+                                            <h4 class="text-md font-semibold text-gray-800">
+                                                {{ $coordinator->coordinator_name }}
+                                            </h4>
+
+                                            <p class="text-sm text-gray-500">
+                                                {{ $coordinator->highest_qual }}
+                                            </p>
+                                        </div>
+
+                                    </div>
+
+                                    {{-- Contact Info --}}
+                                    <div class="mt-4 space-y-2 text-sm text-gray-600">
+
+                                        <div class="flex items-center gap-2">
+                                            <i class="fas fa-envelope text-indigo-500"></i>
+                                            <span>{{ $coordinator->email }}</span>
+                                        </div>
+
+                                        <div class="flex items-center gap-2">
+                                            <i class="fas fa-phone text-green-500"></i>
+                                            <span>{{ $coordinator->phone }}</span>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        @endforeach
+
+                    </div>
+                </div>
+            @endif
+        @endif
+            
+        {{-- Upload Progress Tracker --}}
+        <div class="bg-white rounded-xl shadow-xl border p-6 mb-8">
+            @php
+                $types = [
+                    'training_attendance' => [
+                        'label' => 'Attendance',
+                        'route' => route('attendance.uploadattendance')
+                    ],
+                    'training_photo' => [
+                        'label' => 'Photos',
+                        'route' => route('training_evidence.uploadtrainingphoto')
+                    ],
+                    'training_video' => [
+                        'label' => 'Videos',
+                        'route' => route('training_evidence.uploadtrainingvideo')
+                    ],
+                    'training_feedback' => [
+                        'label' => 'Feedback PDF',
+                        'route' => route('feedback.uploadfeedback')
+                    ],
+                    'feedback_video' => [
+                        'label' => 'Feedback Video',
+                        'route' => route('feedback.uploadfeedbackvideo')
+                    ],
+                    'training_completion_certificate' => [
+                        'label' => 'Certificate',
+                        'route' => route('training_evidence.uploadtrainingcompletion')
+                    ],
+                ];
+
+                $total = count($types);
+                $completed = 0;
+
+                foreach ($types as $key => $value) {
+                    if (isset($uploads[$key])) {
+                        $completed++;
+                    }
+                }
+                $percentage = ($completed / $total) * 100;
+            @endphp
+
+            <h3 class="text-lg font-semibold text-gray-700 mb-6 flex items-center gap-1 justify-center">
+                Upload Completion Status
+                <span class="text-sm font-medium opacity-80 text-blue-600">
+                    @if($completed == $total)
+                        (Completed)
+                    @else
+                        ({{ $completed }} of {{ $total }} Completed)
+                    @endif
+                </span>
+            </h3>
+
+            {{-- Progress Bar --}}
+            <div class="w-full bg-gray-200 rounded-full h-3 mb-8">
+                <div class="bg-green-500 h-3 rounded-full transition-all duration-500" style="width: {{ $percentage }}%">
+                </div>
+            </div>
+
+            {{-- Status Row --}}
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+
+                @foreach($types as $key => $data)
+                    @php
+                        $isUploaded = isset($uploads[$key]);
+                    @endphp
+                    <a 
+                        @if(Auth::user()->role_id == 3)
+                            href="{{ $data['route'] }}"
+                        @endif
+                        class="flex flex-col items-center text-center transition transform hover:scale-105">
+
+                        {{-- Circle Icon --}}
+                        <div class="w-12 h-12 flex items-center justify-center rounded-full
+                        {{ $isUploaded ? 'bg-green-100 hover:bg-green-200' : 'bg-gray-200 hover:bg-gray-300' }}">
+
+                            @if($isUploaded)
+                                <i class="fas fa-check text-green-600 text-lg"></i>
+                            @else
+                                <i class="fas fa-times text-gray-400 text-lg"></i>
+                            @endif
+
+                        </div>
+
+                        <p class="text-xs mt-2 font-medium
+                        {{ $isUploaded ? 'text-green-700' : 'text-gray-400' }}">
+                            {{ $data['label'] }}
+                        </p>
+                    </a>
+
+                @endforeach
+            </div>
+
+        </div>
+
+        {{-- Upload Sections --}}
+        <div class="space-y-8">
+
+            @php
+                $types = [
+                    'training_attendance' => 'Training Attendance',
+                    'training_photo' => 'Training Photos',
+                    'training_video' => 'Training Videos',
+                    'training_feedback' => 'Training Feedback (PDF)',
+                    'feedback_video' => 'Video Feedback',
+                    'training_completion_certificate' => 'Completion Certificate'
+                ];
+            @endphp
+
+            @foreach($types as $key => $label)
+
+                <div class="bg-white rounded-xl shadow-xl border">
+
+                    <div class="px-6 py-4 border bg-gray-50 flex justify-between items-center">
+                        <h4 class="font-semibold text-gray-700">{{ $label }}</h4>
+
+                        <span
+                            class="text-xs px-3 py-1 rounded-full
+                                        {{ isset($uploads[$key]) ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600' }}">
+                            {{ isset($uploads[$key]) ? 'Uploaded' : 'Not Uploaded' }}
+                        </span>
+                    </div>
+
+                    <div class="p-6">
+
+                        @if(isset($uploads[$key]))
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+                                @foreach($uploads[$key] as $upload)
+
+                                    @php
+                                        $paths = is_array($upload->onedrive_path) ? $upload->onedrive_path : [$upload->onedrive_path];
+                                        $names = is_array($upload->file_name) ? $upload->file_name : [$upload->file_name];
+                                    @endphp
+
+                                    @foreach($paths as $index => $path)
+
+                                            <div class="border rounded-lg p-4 hover:shadow-md transition">
+
+                                                <p class="text-sm font-medium text-gray-700 truncate">
+                                                    {{ $names[$index] ?? 'File' }}
+                                                </p>
+
+                                                <div class="mt-3">
+                                                    <a href="{{ route('preview.files', [
+                                            'path' => $path,
+                                            'filename' => pathinfo($names[$index] ?? '', PATHINFO_FILENAME)
+                                        ]) }}" target="_blank"
+                                                        class="inline-block px-4 py-2 text-xs bg-indigo-600 text-white rounded hover:bg-indigo-700">
+                                                        View File
+                                                    </a>
+                                                </div>
+
+                                                <p class="text-xs text-gray-400 mt-2">
+                                                    Uploaded:
+                                                    {{ $upload->created_at->format('d M Y, h:i A') }}
+                                                </p>
+
+                                            </div>
+
+                                    @endforeach
+
+                                @endforeach
+
+                            </div>
+
+                        @else
+                            <p class="text-sm text-gray-400">
+                                No uploads available.
+                            </p>
+                        @endif
+
+                    </div>
+                </div>
+
+            @endforeach
+
+        </div>
+
+    </div>
+
+@endsection

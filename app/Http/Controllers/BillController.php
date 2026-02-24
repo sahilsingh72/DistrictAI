@@ -1,0 +1,277 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\CampExpenseBill;
+use App\Models\District;
+use App\Models\TrainingUpload;
+use Illuminate\Http\Request;
+use App\Services\OneDriveService;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+
+class BillController extends Controller
+{
+    protected $oneDrive;
+
+    public function __construct(OneDriveService $oneDrive)
+    {
+        $this->oneDrive = $oneDrive;
+    }
+    public function uploadFoodBills(){
+
+        $user = Auth::user();
+        $roleId = $user->role_id;
+
+        $district = null;
+
+        if ($roleId == 3) {
+            $district = District::select('DSM_DSCD', 'DSM_DSNM', 'DSM_training_date')
+                ->where('DSM_DSCD', $user->district_id)
+                ->first();
+        }
+
+        return view('bills.uploadfoodbills', compact('district'));
+    }
+
+    public function storeFoodBills(Request $request){
+        $request->validate([
+            'district' => 'required|integer',
+            'training_date' => 'required|date',
+            'amount' => 'required|numeric|min:1|max:37500',    
+            'food_bill' => 'required|file|mimes:pdf|max:5120',
+
+        ]);
+
+        $userId = Auth::id();
+        $districtId = $request->district;
+        $distname = District::where('DSM_DSCD', $districtId)->value('DSM_DSNM') ?? 'UnknownDistrict';
+
+        $districtName = preg_replace('/[^A-Za-z0-9_\-]/', '_', $distname);
+
+        $billType = 'Camp Fooding';
+        $trainingDate = $request->training_date;
+        $newAmount = $request->amount;
+
+        $existingTotal = CampExpenseBill::where('dst_id', $districtId)
+            ->where('bill_type', $billType)
+            ->where('training_date', $trainingDate)
+            ->sum('amount');
+
+        if (($existingTotal + $newAmount) > 37500) {
+            return back()->with(
+                'error',
+                'Total food bill amount for this district cannot exceed ₹37,500.'
+            );
+        }
+
+        $file = $request->file('food_bill');
+
+        $fileName = time() . '_' . $file->getClientOriginalName();
+            
+        $folder = "OdishaAI/{$districtName}/Camp_Expenses/{$billType}";
+        $upload = $this->oneDrive->uploadDirect($file, $folder, $fileName);
+
+        CampExpenseBill::create([
+            'dst_id'        => $districtId,
+            'uploaded_by'   => $userId,
+            'bill_type'     => $billType,
+            'training_date' => $trainingDate,
+            'amount'        => $newAmount,
+            'bill_path'     => $upload['path'] ?? null,
+            'bill_url'      => $upload['url'] ?? null,
+        ]);
+
+        return redirect()->route('bills.viewfoodbills')->with('success', 'Food bills uploaded successfully.');
+    }
+
+    public function viewFoodBills(Request $request)
+    {
+        $user = Auth::user();
+        $roleId = $user->role_id;
+
+        if ($roleId == 3) {
+            $bills = CampExpenseBill::with('uploadedBy', 'district')
+                ->where('dst_id', $user->district_id)
+                ->where('bill_type', 'Camp Fooding')
+                ->orderBy('created_at', 'desc')
+                ->get();
+        } else {
+            $bills = CampExpenseBill::with('uploadedBy', 'district')
+                ->where('bill_type', 'Camp Fooding')
+                ->orderBy('created_at', 'desc')
+                ->get();
+        }
+
+        $groupedBills = $bills->groupBy('dst_id');
+
+        $districtProgress = $groupedBills->map(function ($districtBills, $districtId) {
+        
+            $uploads = TrainingUpload::where('dist_id', $districtId)
+                ->pluck('file_type')
+                ->unique();
+
+            return [
+                'attendance'        => $uploads->contains('training_attendance'), 
+                'photos'            => $uploads->contains('training_photo'), 
+                'video'             => $uploads->contains('training_video'), 
+                'feedback'          => $uploads->contains('training_feedback'), 
+                'video_feedback'    => $uploads->contains('video_feedback'), 
+                'certificate'       => $uploads->contains('training_completion_certificate'),
+            ];
+        });
+        
+        return view('bills.viewfoodbills', compact('groupedBills', 'districtProgress'));
+    }
+    public function updateFoodBills(Request $request, $id)
+    {
+        $bill = CampExpenseBill::findOrFail($id);
+
+        if ($bill->status === 'Approved') {
+            return back()->with('error', 'Approved bills cannot be edited.');
+        }
+
+        $request->validate([
+            'amount' => 'required|numeric|min:1|max:37500',
+            'bill_file' => 'nullable|file|mimes:pdf|max:5120',
+        ]);
+
+        $existingTotal = CampExpenseBill::where('dst_id', $bill->dst_id)
+            ->where('bill_type', 'Camp Fooding')
+            ->where('id', '!=', $bill->id)
+            ->sum('amount');
+
+        if (($existingTotal + $request->amount) > 37500) {
+            return back()->withErrors([
+                'amount' => 'Total food bill amount cannot exceed ₹37,500.'
+            ]);
+        }
+        
+        if ($request->hasFile('bill_file')) {
+            $districtId = $bill->dst_id;
+            $distname = District::where('DSM_DSCD', $districtId)->value('DSM_DSNM') ?? 'UnknownDistrict';
+            
+            $districtName = preg_replace('/[^A-Za-z0-9_\-]/', '_', $distname);
+
+            $file = $request->file('bill_file');
+            $fileName = time() . '_' . $file->getClientOriginalName();
+
+            $folder = "OdishaAI/{$districtName}/Camp_Expenses/Camp Fooding";
+            
+            $upload = $this->oneDrive->uploadDirect($file, $folder, $fileName);
+
+            $bill->bill_path = $upload['path'] ?? $bill->bill_path;
+            $bill->bill_url  = $upload['url'] ?? $bill->bill_url;
+        }
+
+        $bill->amount = $request->amount;
+
+        if ($bill->status === 'Rejected') {
+            $bill->status = 'Pending';
+            $bill->remarks = null;
+            $bill->status_updated_at = null;
+            $bill->status_updated_by = null;
+        }
+
+        $bill->save();
+
+        return back()->with('success', 'Food bill updated successfully!');
+    }
+
+    public function campexpenseDelete($id)
+    {
+        $bill = CampExpenseBill::findOrFail($id);
+
+        // delete bill file from OneDrive if exists
+        $existingBill = $bill->bill_path;
+        if (is_array($existingBill)) {
+            $existingBill = $existingBill[0] ?? null;
+        }
+        if (!empty($existingBill)) {
+            try {
+                $this->oneDrive->deleteFile($existingBill);
+            } catch (\Exception $e) {
+                Log::warning("Failed to delete camp expense bill file: " . $e->getMessage());
+            }
+        }
+        $bill->delete();
+        return back()->with('success', 'Camp expense bill deleted successfully!');
+    }
+     public function CampExpenseapprove(Request $request, $id)
+    {
+        $bill = CampExpenseBill::findOrFail($id);
+
+        $bill->status = 'Approved';
+        $bill->remarks = $request->remarks;
+        $bill->status_updated_at = now();
+        $bill->status_updated_by = Auth::id();
+        $bill->save();
+
+        return back()->with('success', 'bill approved successfully!');
+    }
+    public function CampExpensereject(Request $request, $id)
+    {
+        $request->validate([
+            'remarks' => 'required|string|max:500'
+        ]);
+
+        $bill = CampExpenseBill::findOrFail($id);
+
+        $bill->status = 'Rejected';
+        $bill->remarks = $request->remarks;
+        $bill->status_updated_at = now();
+        $bill->status_updated_by = Auth::id();
+        $bill->save();
+
+        return back()->with('error', 'bill rejected.');
+    }
+    public function CampExpenserevert($id)
+    {
+        $record = CampExpenseBill::findOrFail($id);
+
+        $record->status = 'Pending';
+        $record->remarks = null;
+        $record->status_updated_at = now();
+        $record->status_updated_by = Auth::id();
+        $record->save();
+
+        return back()->with('success', 'Status reverted to Pending.');
+    }
+    public function getTrainingUploads($districtId, $type)
+    {
+        $uploads = TrainingUpload::where('dist_id', $districtId)
+            ->where('file_type', $type)
+            ->get();
+
+        $files = collect();
+
+        foreach ($uploads as $upload) {
+
+            // Normalize URL
+            $urls = is_array($upload->onedrive_url)
+                ? $upload->onedrive_url
+                : [$upload->onedrive_url];
+
+            // Normalize Path
+            $paths = is_array($upload->onedrive_path)
+                ? $upload->onedrive_path
+                : [$upload->onedrive_path];
+
+            foreach ($urls as $index => $url) {
+                if (!$url) continue;
+
+                $files->push([
+                    'file_url'   => $url,
+                    'file_path'  => $paths[$index] ?? $paths[0] ?? null,
+                    'file_type'  => $upload->file_type,
+                    'district'   => $upload->district->DSM_DSNM,
+                    'created_at' => $upload->created_at,
+                ]);
+            }
+        }
+
+        return response()->json($files->values());
+    }
+
+
+}
