@@ -85,6 +85,10 @@ class AttendanceController extends Controller
         $user = Auth::user();
         $roleId = $user->role_id;
 
+        $districts = District::select('DSM_DSCD', 'DSM_DSNM')
+            ->orderBy('DSM_DSNM', 'asc')
+            ->get();
+
         $query = TrainingUpload::with('district')
             ->where('file_type', 'training_attendance');
 
@@ -96,7 +100,7 @@ class AttendanceController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return view('attendance.viewattendance', compact('uploads'));
+        return view('attendance.viewattendance', compact('uploads', 'districts'));
     }
 
     public function updateAttendance(Request $request, $id)
@@ -139,7 +143,7 @@ class AttendanceController extends Controller
             'file_name'     => $file->getClientOriginalName(),
             'onedrive_path' => $result['path'],
             'onedrive_url'  => $result['url'] ?? $upload->onedrive_url,
-        ]);
+        ]); 
 
         //  Delete old file AFTER successful update
         try {

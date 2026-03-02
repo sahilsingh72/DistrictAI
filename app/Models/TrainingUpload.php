@@ -33,15 +33,6 @@ class TrainingUpload extends Model
         'training_date' => 'date',
     ];
 
-    // public function coordinator()
-    // {
-    //     return $this->belongsTo(Coordinator::class, 'coordinator_id');
-    // }
-
-    // public function trainer()
-    // {
-    //     return $this->belongsTo(Trainer::class, 'trainer_id');
-    // }
     public function district()
     {
         return $this->belongsTo(District::class, 'dist_id', 'DSM_DSCD');

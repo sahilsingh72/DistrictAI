@@ -128,6 +128,10 @@ class CoordinatorController extends Controller
     {
         $user = Auth::user();
         $roleId = $user->role_id;
+
+        $districts = District::select('DSM_DSCD', 'DSM_DSNM')
+            ->orderBy('DSM_DSNM', 'asc')
+            ->get();
         
         $coordinators = Coordinator::with('district')
             ->where(function ($query) use ($roleId, $user) {
@@ -135,9 +139,12 @@ class CoordinatorController extends Controller
                     $query->where('dist_id', $user->district_id);
                 }
             })
+            ->orderBy(District::select('DSM_DSNM')
+                ->whereColumn('dst_mst01.DSM_DSCD', 'coordinator_mst.dist_id')
+            )
             ->get();
 
-        return view('coordinator.viewcoordinator', compact('coordinators'));
+        return view('coordinator.viewcoordinator', compact('coordinators', 'districts'));
     }
 
     public function editCoordinator($id)
@@ -256,6 +263,33 @@ class CoordinatorController extends Controller
                 ->with('error', 'Something went wrong while updating.');
         }
 
+    }
+    public function filterCoordinator(Request $request)
+    {
+        $query = Coordinator::with('district');
+
+        if ($request->district_id) {
+            $query->where('dist_id', $request->district_id);
+        }
+
+        if ($request->search) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('coordinator_name', 'like', "%{$search}%")
+                ->orWhere('address', 'like', "%{$search}%")
+                ->orWhere('highest_qual', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%")
+                ->orWhere('phone', 'like', "%{$search}%")
+                ->orWhere('cv', 'like', "%{$search}%")
+                ->orWhere('aadhar_card', 'like', "%{$search}%")
+                ->orWhere('education_certificates', 'like', "%{$search}%");
+            });
+        }
+
+        $coordinators = $query->orderBy('coordinator_name')->get();
+
+        return response()->json($coordinators);
     }
 
     

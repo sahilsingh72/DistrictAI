@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\CampExpenseBill;
 use App\Models\District;
+use App\Models\FeedbackRating;
+use App\Models\Official;
+use App\Models\SurveyResponse;
 use App\Models\TrainingUpload;
 use Illuminate\Http\Request;
 use App\Services\OneDriveService;
@@ -90,19 +93,23 @@ class BillController extends Controller
         $user = Auth::user();
         $roleId = $user->role_id;
 
-        if ($roleId == 3) {
-            $bills = CampExpenseBill::with('uploadedBy', 'district')
-                ->where('dst_id', $user->district_id)
-                ->where('bill_type', 'Camp Fooding')
-                ->orderBy('created_at', 'desc')
-                ->get();
-        } else {
-            $bills = CampExpenseBill::with('uploadedBy', 'district')
-                ->where('bill_type', 'Camp Fooding')
-                ->orderBy('created_at', 'desc')
-                ->get();
-        }
+        $districts = District::select('DSM_DSCD', 'DSM_DSNM')
+            ->orderBy('DSM_DSNM', 'asc')
+            ->get();
 
+        $query = CampExpenseBill::with('uploadedBy', 'district')
+            ->where('bill_type', 'Camp Fooding');
+
+        if ($roleId == 3) {
+            $query->where('dst_id', $user->district_id);
+        } 
+        if ($request->filled('district_id')) {
+            $query->where('dst_id', $request->district_id);
+        }
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+        $bills = $query->orderBy('created_at', 'desc')->get();
         $groupedBills = $bills->groupBy('dst_id');
 
         $districtProgress = $groupedBills->map(function ($districtBills, $districtId) {
@@ -110,18 +117,32 @@ class BillController extends Controller
             $uploads = TrainingUpload::where('dist_id', $districtId)
                 ->pluck('file_type')
                 ->unique();
+                
+            $participantsCount = Official::where('dist_id', $districtId)->count();
+
+            $feedbackCount = FeedbackRating::whereHas('official', function ($q) use ($districtId) {
+                $q->where('dist_id', $districtId);
+            })->count();
+
+            $surveyCount = SurveyResponse::whereHas('official', function ($q) use ($districtId) {
+                $q->where('dist_id', $districtId);
+            })->count();
 
             return [
-                'attendance'        => $uploads->contains('training_attendance'), 
-                'photos'            => $uploads->contains('training_photo'), 
-                'video'             => $uploads->contains('training_video'), 
-                'feedback'          => $uploads->contains('training_feedback'), 
-                'video_feedback'    => $uploads->contains('video_feedback'), 
-                'certificate'       => $uploads->contains('training_completion_certificate'),
+                'attendance'            => $uploads->contains('training_attendance'), 
+                'photos'                => $uploads->contains('training_photo'), 
+                'video'                 => $uploads->contains('training_video'), 
+                'feedback'              => $uploads->contains('training_feedback'), 
+                'survey'                => $uploads->contains('training_survey'), 
+                'video_feedback'        => $uploads->contains('video_feedback'), 
+                'certificate'           => $uploads->contains('training_completion_certificate'),
+                'participants_count'    => $participantsCount,
+                'feedback_rating_count' => $feedbackCount,
+                'survey_rating_count'   => $surveyCount,
             ];
         });
         
-        return view('bills.viewfoodbills', compact('groupedBills', 'districtProgress'));
+        return view('bills.viewfoodbills', compact('groupedBills', 'districtProgress', 'districts'));
     }
     public function updateFoodBills(Request $request, $id)
     {

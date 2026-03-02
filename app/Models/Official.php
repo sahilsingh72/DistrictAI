@@ -23,4 +23,12 @@ class Official extends Model
         return $this->belongsTo(District::class, 'dist_id', 'DSM_DSCD');
     }
 
+    public function feedbackRating()
+    {
+        return $this->hasOne(FeedbackRating::class, 'official_id');
+    }
+    public function surveyResponse()
+    {
+        return $this->hasOne(SurveyResponse::class, 'official_id');
+    }
 }

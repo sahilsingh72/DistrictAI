@@ -52,7 +52,16 @@ class OneDriveController extends Controller
             return response('Download URL not found', 404);
         }
         // Fetch the file content
-        $response = Http::get($downloadUrl);
+        /** @var \Illuminate\Http\Client\Response $response */
+        $response = Http::withOptions([
+            'timeout' => 120,
+            'connect_timeout' => 60,
+        ])->get($downloadUrl);
+
+        if (!$response->successful()) {
+            return response('Failed to fetch file from OneDrive', 500);
+        }
+
         $contentType = $response->header('Content-Type', 'application/octet-stream');
 
         // Stream based on type

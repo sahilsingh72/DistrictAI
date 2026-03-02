@@ -9,6 +9,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\BillController;
 use App\Http\Controllers\OneDriveController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RatingController;
 use App\Http\Controllers\TrainingEvidenceController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +41,19 @@ Route::middleware('auth')->group(function () {
     Route::delete('/official/{id}/delete', [OfficialController::class, 'destroy'])->name('official.delete');
     Route::get('/official/import', [OfficialController::class, 'importOfficialPage'])->name('official.import.page');
     Route::post('/official/import', [OfficialController::class, 'importOfficial'])->name('official.import');
+
+    Route::get('/officials/rating', [RatingController::class, 'ratingOfficial'])->name('officials.rating');
+    // Feedback Rating
+    Route::get('/ratings/feedback/{official}', [RatingController::class, 'feedbackForm'])->name('ratings.feedback.form');
+    Route::post('/ratings/feedback/store', [RatingController::class, 'feedbackStore'])->name('ratings.feedback.store');
+    // Survey Rating
+    Route::get('/ratings/survey/{official}', [RatingController::class, 'surveyForm'])->name('ratings.survey.form');
+    Route::post('/ratings/survey/store', [RatingController::class, 'surveyStore'])->name('ratings.survey.store');
+    
+    Route::get('/upload/uploadsurvey', [FeedbackController::class, 'uploadOfficialSurvey'])->name('survey.uploadsurvey');
+    Route::post('/upload/storesurvey', [FeedbackController::class, 'storeOfficialSurvey'])->name('survey.storesurvey');
+    Route::get('/upload/viewsurvey', [FeedbackController::class, 'viewOfficialSurvey'])->name('survey.viewsurvey');
+    Route::post('/survey/{id}/update', [FeedbackController::class, 'updateSurvey']);
     
     Route::get('/upload/uploadfeedback', [FeedbackController::class, 'uploadFeedback'])->name('feedback.uploadfeedback');
     Route::post('/upload/uploadfeedback', [FeedbackController::class, 'storeFeedback'])->name('feedback.storefeedback');
@@ -91,6 +105,9 @@ Route::middleware('auth')->group(function () {
                     ->where(['districtId' => '[0-9]+','type' => '[A-Za-z0-9_]+'
                 ])->name('district.uploads.byType');
     Route::get('/preview-files', [OneDriveController::class, 'previewFiles'])->name('preview.files');
+
+    Route::get('/official/filter', [OfficialController::class, 'filterOfficial'])->name('official.filter');
+    Route::get('/coordinator/filter', [CoordinatorController::class, 'filterCoordinator'])->name('coordinator.filter');
     
 });
 

@@ -105,7 +105,7 @@
     </div>
     <div class="h-auto p-6 bg-gradient-to-br from-indigo-50 via-indigo-100 to-purple-500">
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {{-- district --}}
             <a href="{{ route('district.view') }}">
                 <div class="group relative overflow-hidden bg-gradient-to-br from-indigo-500 to-indigo-900 
@@ -131,14 +131,45 @@
                     </div>
 
                     <div class="mt-6 text-xs text-indigo-200 tracking-wide">
-                        All districts mapped under AI Training Program
+                        All districts mapped under AI Training
                     </div>
                 </div>
             </a>
 
             {{-- Coordinator --}}
-            <a href="{{ route('coordinator.view') }}">
-                <div class="group relative overflow-hidden bg-gradient-to-br from-emerald-500 to-emerald-900 
+            @if(Auth::user()->role_id != 1)
+                <a href="{{ route('coordinator.view') }}">
+                    <div class="group relative overflow-hidden bg-gradient-to-br from-emerald-500 to-emerald-900 
+                                                        text-white p-6 rounded-2xl shadow-xl transition-all duration-500 
+                                                        hover:-translate-y-3 hover:shadow-2xl">
+
+                        <div class="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition duration-500"></div>
+
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-ml font-semibold uppercase tracking-wide text-emerald-100">
+                                    Coordinator
+                                </h3>
+                                <p class="text-3xl font-bold mt-2">
+                                    {{ $coordinatorCount }}
+                                </p>
+                            </div>
+
+                            <div class="bg-white/20 p-4 rounded-xl backdrop-blur-md group-hover:scale-110 transition">
+                                <i class="fas fa-users text-2xl"></i>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 text-xs text-emerald-200 tracking-wide">
+                            District-level training coordinators assigned
+                        </div>
+                    </div>
+                </a>
+            @endif
+
+            {{-- Officials --}}
+            <a href="{{ route('official.view') }}">
+                <div class="group relative overflow-hidden bg-gradient-to-br from-red-300 to-red-900 
                                                     text-white p-6 rounded-2xl shadow-xl transition-all duration-500 
                                                     hover:-translate-y-3 hover:shadow-2xl">
 
@@ -146,21 +177,21 @@
 
                     <div class="flex items-center justify-between">
                         <div>
-                            <h3 class="text-ml font-semibold uppercase tracking-wide text-emerald-100">
-                                Coordinator
+                            <h3 class="text-ml font-semibold uppercase tracking-wide text-blue-100">
+                                Participants
                             </h3>
                             <p class="text-3xl font-bold mt-2">
-                                {{ $coordinatorCount }}
+                                {{ $officialCount }}
                             </p>
                         </div>
 
                         <div class="bg-white/20 p-4 rounded-xl backdrop-blur-md group-hover:scale-110 transition">
-                            <i class="fas fa-users text-2xl"></i>
+                            <i class="fas fa-user-tie text-2xl"></i>
                         </div>
                     </div>
 
-                    <div class="mt-6 text-xs text-emerald-200 tracking-wide">
-                        District-level training coordinators assigned
+                    <div class="mt-6 text-xs text-yellow-200 tracking-wide">
+                        Total district officials enrolled in trainings
                     </div>
                 </div>
             </a>

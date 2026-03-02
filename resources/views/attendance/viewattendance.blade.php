@@ -26,14 +26,6 @@
                     Attendance Uploads
                 </h3>
 
-                {{-- Actions --}}
-                {{-- <div class="flex items-center gap-2">
-                    <a href="{{ route('attendance.viewattendance') }}">
-                        <button class="px-4 py-2 text-sm bg-indigo-600 text-white rounded hover:bg-indigo-700">
-                            <i class="fas fa-list"> </i> View attendance
-                        </button>
-                    </a>
-                </div> --}}
             </div>
             @if(Auth::user()->role_id == 1 || Auth::user()->role_id == 2 || Auth::user()->role_id == 5)
             
@@ -46,6 +38,23 @@
                             <option value="25">25</option>
                             <option value="50">50</option>
                         </select>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="relative w-64">
+                            <select id="districtFilter"
+                                class="w-full appearance-none bg-white/70 backdrop-blur-md border border-gray-300 
+                                rounded-xl px-4 py-2 pr-10
+                                focus:outline-none focus:ring-2 focus:ring-indigo-500 
+                                focus:border-indigo-500 transition duration-200">
+                                <option value="">All Districts</option>
+                                @foreach ($districts as $district)
+                                    <option value="{{ $district->DSM_DSCD }}">
+                                        {{ $district->DSM_DSNM }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
                     </div>
 
                     <!-- Search -->
@@ -112,7 +121,7 @@
                                     <th class="px-2 py-3 text-center">Sno</th>
                                     <th class="px-4 py-3">District</th>
                                     <th class="px-4 py-3">Training Date</th>
-                                    <th class="px-4 py-3">Uploaded On</th>
+                                    {{-- <th class="px-4 py-3">Uploaded On</th> --}}
                                     @if(Auth::user()->role_id == 3)
                                         <th class="px-4 py-3 text-center">Actions</th>
                                     @elseif(Auth::user()->role_id == 2 || Auth::user()->role_id == 1 || Auth::user()->role_id == 5)
@@ -122,7 +131,7 @@
                             </thead>
                             <tbody class="divide-y">
                                 @forelse($uploads as $index => $upload)
-                                    <tr class="hover:bg-gray-50">
+                                    <tr class="hover:bg-gray-50" data-district="{{ $upload->dist_id }}">
                                         <td class="px-2 py-3 text-center">
                                             {{ $index + 1 }}
                                         </td>
@@ -135,9 +144,9 @@
                                             {{ \Carbon\Carbon::parse($upload->training_date)->format('d M Y') }}
                                         </td>
 
-                                        <td class="px-4 py-3 text-gray-500">
+                                        {{-- <td class="px-4 py-3 text-gray-500">
                                             {{ $upload->created_at->format('d M Y, h:i A') }}
-                                        </td>
+                                        </td> --}}
                                         @if(Auth::user()->role_id == 3)
                                             <td class="px-4 py-3 text-center">
                                                 <div class="flex justify-center gap-2">
@@ -354,3 +363,36 @@
             renderTable();
         });
     </script>
+    <script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const districtFilter = document.getElementById("districtFilter");
+
+    if (!districtFilter) return;
+
+    districtFilter.addEventListener("change", function () {
+
+        const selectedDistrict = this.value;
+        const rows = document.querySelectorAll("#filterTable tbody tr");
+
+        rows.forEach(row => {
+
+            const rowDistrict = row.getAttribute("data-district");
+
+            // If "All Districts" selected
+            if (!selectedDistrict) {
+                row.style.display = "";
+            }
+            else if (rowDistrict === selectedDistrict) {
+                row.style.display = "";
+            }
+            else {
+                row.style.display = "none";
+            }
+
+        });
+
+    });
+
+});
+</script>

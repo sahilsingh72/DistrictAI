@@ -26,23 +26,54 @@
                     Food Bills Uploads
                 </h3>
             </div>
-            @if (Auth::user()->role_id == 1 || Auth::user()->role_id == 2)
-                <div class="px-6 py-4 border-b flex items-center justify-between">
-                    <div>
-                        <label for="rowsPerPage" class="mr-2">Shows:</label>
-                        <select id="rowsPerPage"
-                            class="border-gray-300 rounded  pl-2 pr-8 py-1 focus:outline-none focus:ring-2 focus:ring-blue-400">
-                            <option value="5">5</option>
-                            <option value="10" selected>10</option>
-                            <option value="25">25</option>
-                            <option value="50">50</option>
-                        </select>
-                    </div>
+            
+            @if(in_array(Auth::user()->role_id, [2, 5]))
+                <div class="px-6 py-4 border-b">
 
-                    <div>
-                        <input type="text" id="searchInput" placeholder="Search district/training date..."
-                            class="border-gray-300 rounded p-2 w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-blue-400">
-                    </div>
+                    <form method="GET"
+                        action="{{ route('bills.viewfoodbills') }}"
+                        class="w-full flex flex-col md:flex-row items-center gap-4">
+
+                        {{-- District Filter --}}
+                        <div class="w-full md:w-1/3">
+                            <select name="district_id"
+                                    class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <option value="">-- All Districts --</option>
+                                @foreach($districts as $d)
+                                    <option value="{{ $d->DSM_DSCD }}"
+                                        {{ request('district_id') == $d->DSM_DSCD ? 'selected' : '' }}>
+                                        {{ $d->DSM_DSNM }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        {{-- Status Filter --}}
+                        <div class="w-full md:w-1/3">
+                            <select name="status"
+                                    class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <option value="">-- All Status --</option>
+                                <option value="Pending" {{ request('status') == 'Pending' ? 'selected' : '' }}>Pending</option>
+                                <option value="Approved" {{ request('status') == 'Approved' ? 'selected' : '' }}>Approved</option>
+                                <option value="Rejected" {{ request('status') == 'Rejected' ? 'selected' : '' }}>Rejected</option>
+                            </select>
+                        </div>
+
+                        {{-- Buttons --}}
+                        <div class="w-full md:w-1/3 flex gap-3">
+                            <button type="submit"
+                                    class="w-full bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition">
+                                Filter
+                            </button>
+
+                            <a href="{{ route('bills.viewfoodbills') }}"
+                            class="w-full text-center bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition">
+                                Reset
+                            </a>
+                        </div>
+
+                    </form>
+
                 </div>
             @endif
 
@@ -170,11 +201,21 @@
                                     <td colspan="100%" class="px-4 py-3 border border-gray-300">
                                         @php
                                             $progress = $districtProgress[$districtId] ?? [];
+                                            $participantsCount = $progress['participants_count'] ?? 0;
+                                            $feedbackRatingCount = $progress['feedback_rating_count'] ?? 0;
+                                            $surveyRatingCount = $progress['survey_rating_count'] ?? 0;
+
+                                            $feedbackRatingDone = $participantsCount > 0 && $feedbackRatingCount == $participantsCount;
+                                            $surveyRatingDone = $participantsCount > 0 && $surveyRatingCount == $participantsCount;
+
                                             $steps = [
                                                 'Training Attendance' => $progress['attendance'] ?? false,
                                                 'Training Photos' => $progress['photos'] ?? false,
                                                 'Training Video' => $progress['video'] ?? false,
                                                 'Training Feedback' => $progress['feedback'] ?? false,
+                                                'Feedback Rating' => $feedbackRatingDone,
+                                                'Training Survey' => $progress['survey'] ?? false,
+                                                'Survey Rating' => $surveyRatingDone,
                                                 'Video Feedback' => $progress['video_feedback'] ?? false,
                                                 'Completion Certificate' => $progress['certificate'] ?? false,
                                             ];
@@ -196,28 +237,53 @@
                                         <div class="flex justify-between text-sm mt-2">
                                             @foreach ($steps as $label => $done)
                                                 @php
+                                                    $isRating = in_array($label, ['Feedback Rating', 'Survey Rating']);
+
                                                     $map = [
                                                         'Training Attendance' => 'training_attendance',
                                                         'Training Photos' => 'training_photo',
                                                         'Training Video' => 'training_video',
                                                         'Training Feedback' => 'training_feedback',
+                                                        'Training Survey' => 'training_survey',
                                                         'Video Feedback' => 'video_feedback',
                                                         'Completion Certificate' => 'training_completion_certificate',
                                                     ];
-                                                    $type = $map[$label];
+                                                    $type = $map[$label] ?? null;
                                                 @endphp
-                                                <div class="flex items-center gap-1 cursor-pointer"
-                                                    onclick="loadUploads({{ $districtId }}, '{{ $type }}', '{{ $label }}')">
+                                                <div class="flex flex-col items-center gap-1">
 
                                                     @if ($done)
-                                                        <i class="fas fa-check-circle text-green-600"></i>
+                                                        <i class="fas fa-check-circle text-green-600 text-lg"></i>
                                                     @else
-                                                        <i class="fas fa-clock text-gray-400"></i>
+                                                        <i class="fas fa-clock text-gray-400 text-lg"></i>
                                                     @endif
 
-                                                    <span class="{{ $done ? 'text-green-700' : 'text-gray-500' }}">
-                                                        {{ $label }}
-                                                    </span>
+                                                    @if ($isRating)
+
+                                                        <a href="{{ route('officials.rating', ['district' => $districtId]) }}"
+                                                        class="{{ $done ? 'text-green-700' : 'text-gray-500' }} hover:underline text-sm">
+                                                            {{ $label }}
+                                                        </a>
+
+                                                        <span class="text-xs text-gray-500">
+                                                            @if($label == 'Feedback Rating')
+                                                                ({{ $feedbackRatingCount }} / {{ $participantsCount }})
+                                                            @else
+                                                                ({{ $surveyRatingCount }} / {{ $participantsCount }})
+                                                            @endif
+                                                        </span>
+
+                                                    @else
+
+                                                        <div class="flex items-center gap-1 cursor-pointer"
+                                                            onclick="loadUploads({{ $districtId }}, '{{ $type }}', '{{ $label }}')">
+
+                                                            <span class="{{ $done ? 'text-green-700' : 'text-gray-500' }} text-sm">
+                                                                {{ $label }}
+                                                            </span>
+                                                        </div>
+
+                                                    @endif
                                                 </div>
                                             @endforeach
                                         </div>
@@ -451,83 +517,6 @@ function closeEditModal() {
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"
     integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
 
-<script>
-    $(document).ready(function() {
-        let rowsPerPage = parseInt($("#rowsPerPage").val());
-        let currentPage = 1;
-        let sortDirection = {};
-
-        function renderTable() {
-            let searchText = $("#searchInput").val().toLowerCase();
-            let rows = $("#filterTable tbody tr");
-
-            rows.each(function() {
-                let rowText = $(this).text().toLowerCase();
-                $(this).toggle(rowText.indexOf(searchText) > -1);
-            });
-
-            let visibleRows = rows.filter(":visible");
-            let totalRows = visibleRows.length;
-            let totalPages = Math.ceil(totalRows / rowsPerPage);
-
-            visibleRows.hide();
-            let start = (currentPage - 1) * rowsPerPage;
-            let end = start + rowsPerPage;
-            visibleRows.slice(start, end).show();
-
-            let pagination = $("#pagination");
-            pagination.empty();
-
-            for (let i = 1; i <= totalPages; i++) {
-                pagination.append(
-                    `<button class="px-3 py-1 border rounded ${i === currentPage ? 'bg-blue-500 text-white' : 'bg-white'} page-btn">${i}</button>`
-                );
-            }
-        }
-
-        $("#rowsPerPage").on("change", function() {
-            rowsPerPage = parseInt($(this).val());
-            currentPage = 1;
-            renderTable();
-        });
-
-        $("#searchInput").on("keyup", function() {
-            currentPage = 1;
-            renderTable();
-        });
-        $(document).on("click", ".page-btn", function() {
-            currentPage = parseInt($(this).text());
-            renderTable();
-        });
-        $(document).on("click", ".sort", function() {
-            let columnIndex = $(this).data("column");
-            sortDirection[columnIndex] = !sortDirection[columnIndex];
-            let asc = sortDirection[columnIndex];
-
-            let rows = $("#filterTable tbody tr").get();
-
-            rows.sort(function(a, b) {
-                let A = $(a).children("td").eq(columnIndex).text().toLowerCase();
-                let B = $(b).children("td").eq(columnIndex).text().toLowerCase();
-
-                if ($.isNumeric(A) && $.isNumeric(B)) {
-                    return asc ? A - B : B - A;
-                } else {
-                    return asc ? A.localeCompare(B) : B.localeCompare(A);
-                }
-            });
-
-            $.each(rows, function(index, row) {
-                $("#filterTable tbody").append(row);
-            });
-
-            currentPage = 1;
-            renderTable();
-        });
-
-        renderTable();
-    });
-</script>
 <script>
     function toggleDistrict(id) {
 

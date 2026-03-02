@@ -7,6 +7,7 @@ use App\Models\Official;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Imports\OfficialsImport;
+use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
 
@@ -57,6 +58,11 @@ class OfficialController extends Controller
     public function viewOfficial()
     {
         $user = Auth::user();
+
+        $districts = District::select('DSM_DSCD', 'DSM_DSNM')
+            ->orderBy('DSM_DSNM','asc')
+            ->get();
+        
         
         if ($user->role_id == 3) {
             $officials = Official::with('district')
@@ -64,12 +70,10 @@ class OfficialController extends Controller
                 ->orderBy('official_name', 'asc')
                 ->get();
         } else {
-            $officials = Official::with('district')
-                ->orderBy('official_name', 'asc')
-                ->get();
+            $officials = collect();
         }
 
-        return view('officials.viewofficial', compact('officials'));
+        return view('officials.viewofficial', compact('officials', 'districts'));
     }
 
     public function editOfficial($id)
@@ -87,8 +91,16 @@ class OfficialController extends Controller
             'official_name' => 'required|string|max:150',
             'designation' => 'required|string|max:150',
             'department' => 'required|string|max:150',
-            'email' => 'required|email|unique:officials_mst,email,' . $official->id,
-            'phone' => 'required|digits:10|unique:officials_mst,phone,' . $official->id,
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('officials_mst', 'email')->ignore($official->id),
+            ],
+            'phone' => [
+                'required',
+                'digits:10',
+                Rule::unique('officials_mst', 'phone')->ignore($official->id),
+            ],
         ]);
 
         $official->update($request->only([
@@ -174,6 +186,43 @@ class OfficialController extends Controller
         } catch (\Exception $e) {
             return back()->with('error', 'Import failed. Please check file format.');
         }
+    }
+    public function filterOfficial(Request $request)
+    {
+        $user = Auth::user();
+
+        $query = Official::with('district');
+
+        if ($user->role_id == 3) {
+            $query->where('dist_id', $user->district_id);
+        } else {
+            // Other roles filter by selected district
+            if ($request->district_id) {
+                $query->where('dist_id', $request->district_id);
+            } else {
+                // If no district selected for role 1/2/5 → return empty
+                return response()->json([]);
+            }
+        }
+        
+        if ($request->search) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('official_name', 'like', "%{$search}%")
+                ->orWhere('designation', 'like', "%{$search}%")
+                ->orWhere('department', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%")
+                ->orWhere('phone', 'like', "%{$search}%")
+                ->orWhereHas('district', function ($d) use ($search) {
+                    $d->where('DSM_DSNM', 'like', "%{$search}%");
+                });
+            });
+        }
+
+        $officials = $query->orderBy('official_name')->get();
+
+        return response()->json($officials);
     }
     
 }

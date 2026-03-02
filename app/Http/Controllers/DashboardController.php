@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Coordinator;
 use App\Models\District;
+use App\Models\Official;
 use App\Services\OneDriveService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -24,8 +25,12 @@ class DashboardController extends Controller
         $distCount = District::count();
         if($role == 1 || $role == 2 || $role == 5) {
             $coordinatorCount = Coordinator::count();
+            $officialCount = Official::count();
         } else {
             $coordinatorCount = Coordinator::whereHas('district', function ($query) use ($user) {
+                $query->where('dist_id', $user->district_id);
+            })->count();
+            $officialCount = Official::whereHas('district', function ($query) use ($user) {
                 $query->where('dist_id', $user->district_id);
             })->count();
         }
@@ -76,6 +81,7 @@ class DashboardController extends Controller
             'remainingPercent'  => $remainingPercent,
             'coordinatorCount'  => $coordinatorCount,
             'distCount'         => $distCount,
+            'officialCount'     => $officialCount,
         ]);
     }
 

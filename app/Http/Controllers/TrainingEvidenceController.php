@@ -92,6 +92,10 @@ class TrainingEvidenceController extends Controller
         $user = Auth::user();
         $roleId = $user->role_id;
 
+        $districts = District::select('DSM_DSCD', 'DSM_DSNM')
+            ->orderBy('DSM_DSNM', 'asc')
+            ->get();
+
         $query = TrainingUpload::with('district')
             ->where('file_type', 'training_photo');
 
@@ -103,7 +107,7 @@ class TrainingEvidenceController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return view('training_evidence.viewtrainingphoto', compact('uploads'));
+        return view('training_evidence.viewtrainingphoto', compact('uploads', 'districts'));
     }
     public function editTrainingPhoto($id)
     {
@@ -276,6 +280,10 @@ class TrainingEvidenceController extends Controller
         $user = Auth::user();
         $roleId = $user->role_id;
 
+        $districts = District::select('DSM_DSCD', 'DSM_DSNM')
+            ->orderBy('DSM_DSNM', 'asc')
+            ->get();
+
         $query = TrainingUpload::with('district')
             ->where('file_type', 'training_video');
 
@@ -287,7 +295,7 @@ class TrainingEvidenceController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return view('training_evidence.viewtrainingvideo', compact('uploads'));
+        return view('training_evidence.viewtrainingvideo', compact('uploads', 'districts'));
     }
     public function editTrainingVideo($id)
     {
@@ -448,6 +456,10 @@ class TrainingEvidenceController extends Controller
         $user = Auth::user();
         $roleId = $user->role_id;
 
+        $districts = District::select('DSM_DSCD', 'DSM_DSNM')
+            ->orderBy('DSM_DSNM', 'asc')
+            ->get();
+
         $query = TrainingUpload::with('district')
             ->where('file_type', 'training_completion_certificate');
 
@@ -459,7 +471,7 @@ class TrainingEvidenceController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return view('training_evidence.viewtrainingcompletion', compact('uploads'));
+        return view('training_evidence.viewtrainingcompletion', compact('uploads', 'districts'));
     }
 
     public function updateTrainingCompletion(Request $request, $id)

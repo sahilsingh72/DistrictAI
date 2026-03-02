@@ -123,6 +123,10 @@
                         'label' => 'Feedback Video',
                         'route' => route('feedback.uploadfeedbackvideo')
                     ],
+                    'training_survey' => [
+                        'label' => 'Survey PDF',
+                        'route' => route('survey.uploadsurvey')
+                    ],
                     'training_completion_certificate' => [
                         'label' => 'Certificate',
                         'route' => route('training_evidence.uploadtrainingcompletion')
@@ -158,7 +162,7 @@
             </div>
 
             {{-- Status Row --}}
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-7 gap-4">
 
                 @foreach($types as $key => $data)
                     @php
@@ -193,6 +197,77 @@
 
         </div>
 
+        {{-- PARTICIPANT RATING SECTION --}}
+        @if(Auth::user()->role_id != 1 )
+            <div class="bg-white rounded-xl shadow-xl border p-6 mb-8">
+
+                <h3 class="text-lg font-semibold text-gray-700 mb-6 text-center">
+                    Participants Rating Status
+                </h3>
+
+                @php
+                    $feedbackPercent = $participantsCount > 0 ? ($feedbackCount / $participantsCount) * 100 : 0;
+                    $surveyPercent = $participantsCount > 0 ? ($surveyCount / $participantsCount) * 100 : 0;
+                @endphp
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+                    {{-- Feedback Rating --}}
+                    <a href="{{ route('officials.rating', ['district' => $district->DSM_DSCD]) }}" class="cursor-pointer">
+                        <div class="border rounded-xl p-6 shadow-sm hover:shadow-md transition">
+                            <div class="flex items-center justify-between mb-3">
+                                <h4 class="font-semibold text-gray-700">
+                                    Feedback Rating
+                                </h4>
+                                <span class="text-sm font-medium
+                                    {{ $feedbackCount == $participantsCount && $participantsCount > 0 ? 'text-green-600' : 'text-red-500' }}">
+                                    ({{ $feedbackCount }} / {{ $participantsCount }})
+                                </span>
+                            </div>
+                        
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div class="bg-blue-500 h-3 rounded-full transition-all duration-500"
+                                    style="width: {{ $feedbackPercent }}%">
+                                </div>
+                            </div>
+
+                            <p class="text-xs text-gray-500 mt-2">
+                                {{ number_format($feedbackPercent, 0) }}% Completed
+                            </p>
+                        </div>
+                    </a>
+
+                    {{-- Survey Rating --}}
+                    <a href="{{ route('officials.rating', ['district' => $district->DSM_DSCD]) }}" class="cursor-pointer">
+                        <div class="border rounded-xl p-6 shadow-sm hover:shadow-md transition">
+
+                            <div class="flex items-center justify-between mb-3">
+                                <h4 class="font-semibold text-gray-700">
+                                    Survey Rating
+                                </h4>
+
+                                <span class="text-sm font-medium
+                                    {{ $surveyCount == $participantsCount && $participantsCount > 0 ? 'text-green-600' : 'text-red-500' }}">
+                                    ({{ $surveyCount }} / {{ $participantsCount }})
+                                </span>
+                            </div>
+
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div class="bg-green-500 h-3 rounded-full transition-all duration-500"
+                                    style="width: {{ $surveyPercent }}%">
+                                </div>
+                            </div>
+
+                            <p class="text-xs text-gray-500 mt-2">
+                                {{ number_format($surveyPercent, 0) }}% Completed
+                            </p>
+
+                        </div>
+                    </a>
+                </div>
+            </div>
+        @endif
+
         {{-- Upload Sections --}}
         <div class="space-y-8">
 
@@ -203,6 +278,7 @@
                     'training_video' => 'Training Videos',
                     'training_feedback' => 'Training Feedback (PDF)',
                     'feedback_video' => 'Video Feedback',
+                    'training_survey' => 'Training Survey (PDF)',
                     'training_completion_certificate' => 'Completion Certificate'
                 ];
             @endphp

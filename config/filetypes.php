@@ -8,5 +8,6 @@ return [
     'training_feedback'                => 4,
     'video_feedback'                   => 5,
     'training_completion_certificate'  => 6,
+    'training_survey'                  => 7,
 
 ];

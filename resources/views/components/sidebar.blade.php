@@ -1,4 +1,4 @@
-<aside class="fixed lg:static top-0 left-0 z-40 h-screen bg-indigo-50 border-r border-gray-200 transform transition-all duration-300 -translate-x-full lg:translate-x-0" :class="{'translate-x-0': sidebarOpen,'w-64': !collapsed, 'w-20': collapsed}">
+<aside class="fixed lg:static top-0 left-0 z-40 h-screen overflow-y-auto scroll-smooth bg-indigo-50 border-r border-gray-200 transform transition-all duration-300 -translate-x-full lg:translate-x-0" :class="{'translate-x-0': sidebarOpen,'w-64': !collapsed, 'w-20': collapsed}">
     <div class="flex items-center justify-between pt-4 pl-3 h-8">
         <span x-show="!collapsed" x-transition class="text-indigo-400 font-bold text-2xl whitespace-nowrap"><strong style="color:green">DistrictAI</strong> |
             OCAC</span>
@@ -86,7 +86,7 @@
             </div>
         @endif
         {{-- Training Officials Menu --}}
-        @if(Auth::user()->role_id == 2 || Auth::user()->role_id == 3 || Auth::user()->role_id == 5)
+        @if(Auth::user()->role_id == 1 || Auth::user()->role_id == 2 || Auth::user()->role_id == 3 || Auth::user()->role_id == 5)
             <div x-data="{ open: {{ request()->routeIs('official.*') ? 'true' : 'false' }} }" class="space-y-1">
 
                 <button @click="open = !open"
@@ -112,7 +112,7 @@
                         </a>
                     </div>
                 @endif
-                @if(Auth::user()->role_id == 1 || Auth::user()->role_id == 2 || Auth::user()->role_id == 5)
+                @if(Auth::user()->role_id == 1 || Auth::user()->role_id == 2 || Auth::user()->role_id == 3 || Auth::user()->role_id == 5)
                     <div x-show="open" x-collapse class="space-y-1"
                         :class="collapsed ? 'ml-0' : 'ml-5 pl-3 border-indigo-200'">
                         <a href="{{ route('official.view') }}"
@@ -127,10 +127,10 @@
         @endif
 
         {{-- Upload --}}
-        <div x-data="{ open: {{ request()->routeIs('uploads.*', 'feedback.*', 'attendance.*', 'training_evidence.*') ? 'true' : 'false' }} }" class="space-y-1">
+        <div x-data="{ open: {{ request()->routeIs('uploads.*', 'feedback.*', 'attendance.*', 'training_evidence.*', 'survey.*') ? 'true' : 'false' }} }" class="space-y-1">
 
             <button @click="open = !open"
-                class="w-full flex items-center justify-between px-4 py-3 rounded {{ request()->routeIs('uploads.*', 'feedback.*', 'attendance.*', 'training_evidence.*') ? 'bg-indigo-200 text-indigo-900 font-semibold' : 'text-gray-700 hover:bg-indigo-100' }}">
+                class="w-full flex items-center justify-between px-4 py-3 rounded {{ request()->routeIs('uploads.*', 'feedback.*', 'attendance.*', 'training_evidence.*', 'survey.*') ? 'bg-indigo-200 text-indigo-900 font-semibold' : 'text-gray-700 hover:bg-indigo-100' }}">
                 <div class="flex items-center gap-3" :class="collapsed ? 'justify-center w-full' : ''">
                     <i class="fas fa-upload"></i>
                     <span x-show="!collapsed">Uploads</span>
@@ -190,7 +190,7 @@
                     @else
                         href="{{ route('feedback.viewfeedback') }}"
                     @endif
-                    class="transition-all duration-200 ease-in-out hover:translate-x-1 flex items-center gap-3 px-4 py-2 rounded text-sm {{ request()->routeIs('feedback.*') ? 'bg-indigo-100 font-semibold' : 'text-gray-600 hover:bg-indigo-100' }}"
+                    class="transition-all duration-200 ease-in-out hover:translate-x-1 flex items-center gap-3 px-4 py-2 rounded text-sm {{ request()->routeIs('feedback.uploadfeedback', 'feedback.viewfeedback') ? 'bg-indigo-100 font-semibold' : 'text-gray-600 hover:bg-indigo-100' }}"
                     :class="collapsed ? 'justify-center' : ''">
                     <i class="fas fa-edit"></i>
                     <span x-show="!collapsed">Feedback</span>
@@ -214,6 +214,20 @@
                 :class="collapsed ? 'ml-0' : 'ml-5 pl-3 border-indigo-200'">
                 <a 
                     @if(Auth::user()->role_id == 3)
+                        href="{{ route('survey.uploadsurvey') }}"
+                    @else
+                        href="{{ route('survey.viewsurvey') }}"
+                    @endif
+                    class="transition-all duration-200 ease-in-out hover:translate-x-1 flex items-center gap-3 px-4 py-2 rounded text-sm {{ request()->routeIs('survey.viewsurvey', 'survey.uploadsurvey') ? 'bg-indigo-100 font-semibold' : 'text-gray-600 hover:bg-indigo-100' }}"
+                    :class="collapsed ? 'justify-center' : ''">
+                    <i class="fas fa-poll"></i>
+                    <span x-show="!collapsed">Training Survey</span>
+                </a>
+            </div>
+            <div x-show="open" x-collapse class="space-y-1"
+                :class="collapsed ? 'ml-0' : 'ml-5 pl-3 border-indigo-200'">
+                <a 
+                    @if(Auth::user()->role_id == 3)
                         href="{{ route('training_evidence.uploadtrainingcompletion') }}"
                     @else
                         href="{{ route('training_evidence.viewtrainingcompletion') }}"
@@ -225,6 +239,44 @@
                 </a>
             </div>
         </div>
+
+        {{-- Training Analytics --}}
+        @if(Auth::user()->role_id == 2 || Auth::user()->role_id == 3 || Auth::user()->role_id == 5 || Auth::user()->role_id == 1)
+            <div x-data="{ open: {{ request()->routeIs('officials.rating', 'ratings.feedback.form', 'ratings.survey.form') ? 'true' : 'false' }} }" class="space-y-1">
+
+                <button @click="open = !open"
+                    class="w-full flex items-center justify-between px-4 py-3 rounded {{ request()->routeIs('officials.rating', 'ratings.feedback.form', 'ratings.survey.form') ? 'bg-indigo-200 text-indigo-900 font-semibold' : 'text-gray-700 hover:bg-indigo-100' }}">
+                    <div class="flex items-center gap-3" :class="collapsed ? 'justify-center w-full' : ''">
+                        <i class="fas fa-chart-line"></i>
+                        <span x-show="!collapsed">Training Analytics</span>
+                    </div>
+                    <svg x-show="!collapsed" :class="open ? 'rotate-90' : ''" class="w-4 h-4 transition-transform duration-200 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+
+                @if(Auth::user()->role_id == 2 || Auth::user()->role_id == 3 || Auth::user()->role_id == 5)
+                    <div x-show="open" x-collapse class="space-y-1"
+                        :class="collapsed ? 'ml-0' : 'ml-5 pl-3 border-indigo-200'">
+                        <a href="{{ route('officials.rating') }}"
+                            class="transition-all duration-200 ease-in-out hover:translate-x-1 flex items-center gap-3 px-4 py-2 rounded text-sm {{ request()->routeIs('officials.rating', 'ratings.feedback.form', 'ratings.survey.form') ? 'bg-indigo-100 font-semibold' : 'text-gray-600 hover:bg-indigo-100' }}"
+                            :class="collapsed ? 'justify-center' : ''">
+                            <i class="fas fa-star nav-icon"></i>
+                            <span x-show="!collapsed">Feedback & Survey Ratings</span>
+                        </a>
+                    </div>
+                @endif
+                <div x-show="open" x-collapse class="space-y-1"
+                    :class="collapsed ? 'ml-0' : 'ml-5 pl-3 border-indigo-200'">
+                    <a href="#"
+                        class="transition-all duration-200 ease-in-out hover:translate-x-1 flex items-center gap-3 px-4 py-2 rounded text-sm {{ request()->routeIs('bills.*') ? 'bg-indigo-100 font-semibold' : 'text-gray-600 hover:bg-indigo-100' }}"
+                        :class="collapsed ? 'justify-center' : ''">
+                        <i class="fas fa-chart-bar nav-icon"></i>
+                        <span x-show="!collapsed">Analytics Report</span>
+                    </a>
+                </div>
+            </div>
+        @endif
         {{-- Bills --}}
         @if(Auth::user()->role_id == 2 || Auth::user()->role_id == 3 || Auth::user()->role_id == 5)
             <div x-data="{ open: {{ request()->routeIs('bills.*') ? 'true' : 'false' }} }" class="space-y-1">

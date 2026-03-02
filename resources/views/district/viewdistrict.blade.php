@@ -39,7 +39,7 @@
                         <input type="text" id="districtSearch" placeholder="Search district..."
                             class="border rounded-lg px-4 py-2 w-full sm:w-64 focus:ring-2 focus:ring-indigo-400">
 
-                        <input type="date" id="dateFilter"
+                        <input type="date" id="dateFilter" 
                             class="border rounded-lg px-4 py-2 w-full sm:w-56 focus:ring-2 focus:ring-indigo-400">
                     </div>
                 @endif

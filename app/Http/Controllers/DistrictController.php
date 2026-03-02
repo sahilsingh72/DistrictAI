@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Coordinator;
 use App\Models\District;
+use App\Models\FeedbackRating;
+use App\Models\Official;
+use App\Models\SurveyResponse;
 use App\Models\TrainingUpload;
 use Illuminate\Support\Facades\Auth;
 
@@ -36,7 +39,17 @@ class DistrictController extends Controller
 
         $coordinators = Coordinator::where('dist_id', $id)->get();
 
-        return view('district.districtdetails', compact('district', 'uploads', 'coordinators'));
+        $participantsCount = Official::where('dist_id', $id)->count();
+
+        $feedbackCount = FeedbackRating::whereHas('official', function ($q) use ($id) {
+            $q->where('dist_id', $id);
+        })->count();
+
+        $surveyCount = SurveyResponse::whereHas('official', function ($q) use ($id) {
+            $q->where('dist_id', $id);
+        })->count();
+
+        return view('district.districtdetails', compact('district', 'uploads', 'coordinators', 'participantsCount', 'feedbackCount', 'surveyCount'));
     }
 
 }
