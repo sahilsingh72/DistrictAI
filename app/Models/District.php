@@ -26,5 +26,9 @@ class District extends Model
     {
         return $this->hasMany(Coordinator::class, 'dist_id', 'DSM_DSCD');
     }
+    public function trainers()
+    {
+        return $this->belongsToMany(Trainer::class, 'trainer_districts', 'district_id', 'trainer_id');
+    }
 
 }

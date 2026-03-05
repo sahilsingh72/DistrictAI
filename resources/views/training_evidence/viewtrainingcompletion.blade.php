@@ -4,7 +4,7 @@
 @section('page-title', 'View | Training Completion Certificates')
 @section('content')
 
-    <div class="h-full p-6">
+    <div class="max-w-8xl mx-auto p-6">
 
         {{-- Page Header --}}
         <div class="mb-6">
@@ -18,7 +18,7 @@
 
 
         {{-- Main Content Card --}}
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 h-[calc(100%-80px)] flex flex-col">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col">
 
             {{-- Card Header --}}
             <div class="px-6 py-4 border-b flex items-center justify-between">
@@ -121,7 +121,6 @@
                                     <th class="px-2 py-3 text-center">Sno</th>
                                     <th class="px-4 py-3">District</th>
                                     <th class="px-4 py-3">Training Date</th>
-                                    {{-- <th class="px-4 py-3">Uploaded On</th> --}}
                                     @if(Auth::user()->role_id == 3)
                                         <th class="px-4 py-3 text-center">Actions</th>
                                     @elseif(Auth::user()->role_id == 2 || Auth::user()->role_id == 1 || Auth::user()->role_id == 5)
@@ -144,9 +143,6 @@
                                             {{ \Carbon\Carbon::parse($upload->training_date)->format('d M Y') }}
                                         </td>
 
-                                        {{-- <td class="px-4 py-3 text-gray-500">
-                                            {{ $upload->created_at->format('d M Y, h:i A') }}
-                                        </td> --}}
                                         @if(Auth::user()->role_id == 3)
                                             <td class="px-4 py-3 text-center">
                                                 <div class="flex justify-center gap-2">

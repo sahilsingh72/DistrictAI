@@ -41,7 +41,7 @@ class CoordinatorController extends Controller
             'address' => 'required|string|max:500',
             'pincode' => 'required|integer|digits:6',
             'photo' => 'required|image|max:5120',
-            'cv'    => 'required|mimes:pdf|max:5120',
+            // 'cv'    => 'required|mimes:pdf|max:5120',
         ]);
 
         //  LIMIT CHECK
@@ -66,10 +66,10 @@ class CoordinatorController extends Controller
             ]);
 
             $data = $request->except([
-                'education_certificates',
+                // 'education_certificates',
                 'photo',
-                'cv',
-                'aadhar_card'
+                // 'cv',
+                // 'aadhar_card'
             ]);
             
             $data['user_id'] = $user->id;
@@ -87,25 +87,25 @@ class CoordinatorController extends Controller
                 $data['photo'] = $request->file('photo')->store($folder, 'public');
             }
 
-            if ($request->hasFile('cv')) {
-                $data['cv'] = $request->file('cv')->store($folder, 'public');
-            }
+            // if ($request->hasFile('cv')) {
+            //     $data['cv'] = $request->file('cv')->store($folder, 'public');
+            // }
 
-            if ($request->hasFile('aadhar_card')) {
-                $data['aadhar_card'] =
-                    $request->file('aadhar_card')->store($folder, 'public');
-            }
+            // if ($request->hasFile('aadhar_card')) {
+            //     $data['aadhar_card'] =
+            //         $request->file('aadhar_card')->store($folder, 'public');
+            // }
 
-            if ($request->hasFile('education_certificates')) {
+            // if ($request->hasFile('education_certificates')) {
 
-                $certificates = [];
+            //     $certificates = [];
 
-                foreach ($request->file('education_certificates') as $file) {
-                    $certificates[] = $file->store($folder, 'public');
-                }
+            //     foreach ($request->file('education_certificates') as $file) {
+            //         $certificates[] = $file->store($folder, 'public');
+            //     }
 
-                $data['education_certificates'] = $certificates;
-            }
+            //     $data['education_certificates'] = $certificates;
+            // }
         
             Coordinator::create($data);
             DB::commit();
@@ -167,7 +167,7 @@ class CoordinatorController extends Controller
             'address' => 'nullable|string|max:500',
             'pincode' => 'nullable|digits:6',
             'photo' => 'nullable|image|max:5120',
-            'cv' => 'nullable|mimes:pdf|max:5120',
+            // 'cv' => 'nullable|mimes:pdf|max:5120',
         ]);
 
         DB::beginTransaction();
@@ -202,42 +202,42 @@ class CoordinatorController extends Controller
             }
 
             // Update CV
-            if ($request->hasFile('cv')) {
+            // if ($request->hasFile('cv')) {
 
-                if ($coordinator->cv && Storage::disk('public')->exists($coordinator->cv)) {
-                    Storage::disk('public')->delete($coordinator->cv);
-                }
+            //     if ($coordinator->cv && Storage::disk('public')->exists($coordinator->cv)) {
+            //         Storage::disk('public')->delete($coordinator->cv);
+            //     }
 
-                $data['cv'] = $request->file('cv')->store($folder, 'public');
-            }
+            //     $data['cv'] = $request->file('cv')->store($folder, 'public');
+            // }
 
             // Update Aadhar
-            if ($request->hasFile('aadhar_card')) {
+            // if ($request->hasFile('aadhar_card')) {
 
-                if ($coordinator->aadhar_card && Storage::disk('public')->exists($coordinator->aadhar_card)) {
-                    Storage::disk('public')->delete($coordinator->aadhar_card);
-                }
+            //     if ($coordinator->aadhar_card && Storage::disk('public')->exists($coordinator->aadhar_card)) {
+            //         Storage::disk('public')->delete($coordinator->aadhar_card);
+            //     }
 
-                $data['aadhar_card'] = $request->file('aadhar_card')->store($folder, 'public');
-            }
+            //     $data['aadhar_card'] = $request->file('aadhar_card')->store($folder, 'public');
+            // }
 
             // Update Education Certificates
-            if ($request->hasFile('education_certificates')) {
+            // if ($request->hasFile('education_certificates')) {
 
-                if (!empty($coordinator->education_certificates)) {
-                    foreach ($coordinator->education_certificates as $file) {
-                        Storage::disk('public')->delete($file);
-                    }
-                }
+            //     if (!empty($coordinator->education_certificates)) {
+            //         foreach ($coordinator->education_certificates as $file) {
+            //             Storage::disk('public')->delete($file);
+            //         }
+            //     }
 
-                $certificates = [];
+            //     $certificates = [];
 
-                foreach ($request->file('education_certificates') as $file) {
-                    $certificates[] = $file->store($folder, 'public');
-                }
+            //     foreach ($request->file('education_certificates') as $file) {
+            //         $certificates[] = $file->store($folder, 'public');
+            //     }
 
-                $data['education_certificates'] = $certificates;
-            }
+            //     $data['education_certificates'] = $certificates;
+            // }
 
             $coordinator->update($data);
     
@@ -277,17 +277,25 @@ class CoordinatorController extends Controller
 
             $query->where(function ($q) use ($search) {
                 $q->where('coordinator_name', 'like', "%{$search}%")
-                ->orWhere('address', 'like', "%{$search}%")
-                ->orWhere('highest_qual', 'like', "%{$search}%")
                 ->orWhere('email', 'like', "%{$search}%")
                 ->orWhere('phone', 'like', "%{$search}%")
-                ->orWhere('cv', 'like', "%{$search}%")
-                ->orWhere('aadhar_card', 'like', "%{$search}%")
-                ->orWhere('education_certificates', 'like', "%{$search}%");
+                ->orWhere('highest_qual', 'like', "%{$search}%")
+                ->orWhereHas('district', function ($d) use ($search) {
+                        $d->where('DSM_DSNM', 'like', "%{$search}%");
+                });
             });
         }
+        $rows = $request->rows_per_page ?? 10;
 
-        $coordinators = $query->orderBy('coordinator_name')->get();
+        $coordinators = $query
+            ->orderBy(
+                District::select('DSM_DSNM')
+                    ->whereColumn('dst_mst01.DSM_DSCD', 'coordinator_mst.dist_id')
+            )
+            ->orderBy('coordinator_name')
+            ->paginate($rows);
+            // ->limit($rows)
+            // ->get();
 
         return response()->json($coordinators);
     }

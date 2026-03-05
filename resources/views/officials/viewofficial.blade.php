@@ -4,7 +4,7 @@
 @section('page-title', 'View | Officials')
 @section('content')
 
-    <div class="h-full p-6">
+    <div class="max-w-8xl mx-auto p-6">
 
         {{-- Page Header --}}
         <div class="mb-6">
@@ -15,10 +15,9 @@
                 View Official details of District AI training programs
             </p>
         </div>
-
-
+        
         {{-- Main Content Card --}}
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 h-[calc(100%-80px)] flex flex-col">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col">
 
             {{-- Card Header --}}
             <div class="px-6 py-4 border-b flex items-center justify-between">
@@ -65,7 +64,7 @@
             </div>
 
             {{-- Scrollable Content Area --}}
-            <div class="flex-1 overflow-y-auto p-6">
+            <div class="flex-1 p-6">
                 {{-- Flash Messages --}}
                 @if (session('success'))
                     <div class="mb-4 rounded-md bg-green-50 border border-green-200 p-4 text-green-800">

@@ -4,6 +4,7 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\DistrictController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\CoordinatorController;
+use App\Http\Controllers\TrainerController;
 use App\Http\Controllers\OfficialController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\BillController;
@@ -32,7 +33,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/coordinator/view', [CoordinatorController::class, 'viewCoordinator'])->name('coordinator.view');
     Route::get('/coordinator/{id}/edit', [CoordinatorController::class, 'editCoordinator']);
     Route::put('/coordinator/{id}/update', [CoordinatorController::class, 'updateCoordinator'])->name('coordinator.update');
-
+    
+    Route::get('/trainer/add', [TrainerController::class, 'addTrainer'])->name('trainer.add');
+    Route::post('/trainer/store', [TrainerController::class, 'storeTrainer'])->name('trainer.store');
+    Route::get('/trainer/view', [TrainerController::class, 'viewTrainer'])->name('trainer.view');
+    Route::get('/trainer/{id}/edit', [TrainerController::class, 'editTrainer']);
+    Route::put('/trainer/{id}/update', [TrainerController::class, 'updateTrainer'])->name('trainer.update');
+    
     Route::get('/officials/add', [OfficialController::class, 'addOfficial'])->name('official.add');
     Route::post('/officials/store', [OfficialController::class, 'storeOfficial'])->name('official.store');
     Route::get('/officials/view', [OfficialController::class, 'viewOfficial'])->name('official.view');

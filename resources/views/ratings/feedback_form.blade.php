@@ -10,8 +10,12 @@
 
             <div>
                 <h2 class="text-2xl font-semibold text-gray-800">
-                    Participant Feedback Rating
+                    Feedback Rating of {{ $official->official_name }}
+                    <span class="text-sm text-gray-500">
+                        {{ $official->designation }}, {{ $official->department}} ({{ $official->district->DSM_DSNM }}).
+                    </span>
                 </h2>
+                
                 <p class="text-sm text-gray-500">
                     Please rate each statement from 1 (Poor) to 5 (Excellent)
                 </p>

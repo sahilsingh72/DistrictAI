@@ -4,7 +4,7 @@
 @section('page-title', 'View | Feedback Video')
 @section('content')
 
-    <div class="h-full p-6">
+    <div class="max-w-8xl mx-auto p-6">
 
         {{-- Page Header --}}
         <div class="mb-6">
@@ -18,22 +18,13 @@
 
 
         {{-- Main Content Card --}}
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 h-[calc(100%-80px)] flex flex-col">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col">
 
             {{-- Card Header --}}
             <div class="px-6 py-4 border-b flex items-center justify-between">
                 <h3 class="text-lg font-medium text-gray-700">
                     Feedback Video Uploads
                 </h3>
-
-                {{-- Actions --}}
-                {{-- <div class="flex items-center gap-2">
-                    <a href="{{ route('attendance.viewattendance') }}">
-                        <button class="px-4 py-2 text-sm bg-indigo-600 text-white rounded hover:bg-indigo-700">
-                            <i class="fas fa-list"> </i> View attendance
-                        </button>
-                    </a>
-                </div> --}}
             </div>
             @if(Auth::user()->role_id == 1 || Auth::user()->role_id == 2 || Auth::user()->role_id == 5)
             
@@ -129,7 +120,6 @@
                                     <th class="px-2 py-3 text-center">Sno</th>
                                     <th class="px-4 py-3">District</th>
                                     <th class="px-4 py-3">Training Date</th>
-                                    {{-- <th class="px-4 py-3">Uploaded On</th> --}}
                                     <th class="px-4 py-3">Designation</th>
                                     @if(Auth::user()->role_id == 3)
                                         <th class="px-4 py-3 text-center">Actions</th>
@@ -152,10 +142,6 @@
                                         <td class="px-4 py-3">
                                             {{ \Carbon\Carbon::parse($upload->training_date)->format('d M Y') }}
                                         </td>
-
-                                        {{-- <td class="px-4 py-3 text-gray-500">
-                                            {{ $upload->created_at->format('d M Y, h:i A') }}
-                                        </td> --}}
                                         <td class="px-4 py-3">
                                             {{ $upload->description ?? 'N/A' }}
                                         </td>

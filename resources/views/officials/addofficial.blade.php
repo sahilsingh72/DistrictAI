@@ -4,7 +4,7 @@
 @section('page-title', 'Add | Officials')
 @section('content')
 
-    <div class="h-full p-6">
+    <div class="max-w-8xl mx-auto p-6">
 
         {{-- Page Header --}}
         <div class="mb-6">
@@ -18,7 +18,7 @@
 
 
         {{-- Main Content Card --}}
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 h-[calc(100%-80px)] flex flex-col">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col">
 
             {{-- Card Header --}}
             <div class="px-6 py-4 border-b flex items-center justify-between">

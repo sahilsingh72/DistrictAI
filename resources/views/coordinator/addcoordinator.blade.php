@@ -4,7 +4,7 @@
 @section('page-title', 'Add | Coordinator')
 @section('content')
 
-    <div class="h-full p-6">
+    <div class="max-w-8xl mx-auto p-6">
 
         {{-- Page Header --}}
         <div class="mb-6">
@@ -18,7 +18,7 @@
 
 
         {{-- Main Content Card --}}
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 h-[calc(100%-80px)] flex flex-col">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col">
 
             {{-- Card Header --}}
             <div class="px-6 py-4 border-b flex items-center justify-between">
@@ -186,29 +186,29 @@
                             </div>
 
                             {{-- CV --}}
-                            <div>
+                            {{-- <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">
                                     CV (PDF | Max 5MB)
                                 </label>
                                 <input type="file" name="cv" accept=".pdf" required class="w-full border rounded-md p-2">
-                            </div>
+                            </div> --}}
 
                             {{-- Education Certificates --}}
-                            <div>
+                            {{-- <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">
                                     Education Certificates (PDF | Max 5MB)
                                 </label>
                                 <input type="file" name="education_certificates[]" accept=".pdf" multiple required
                                     class="w-full border rounded-md p-2">
-                            </div>
+                            </div> --}}
 
                             {{-- Aadhaar --}}
-                            <div>
+                            {{-- <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">
                                     Aadhaar Card (PDF | Max 5MB)
                                 </label>
                                 <input type="file" name="aadhar_card" accept=".pdf" required class="w-full border rounded-md p-2">
-                            </div>
+                            </div> --}}
 
                         </div>
 

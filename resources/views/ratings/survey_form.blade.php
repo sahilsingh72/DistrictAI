@@ -10,7 +10,10 @@
 
             <div>
                 <h2 class="text-2xl font-semibold text-gray-800">
-                    Participant Survey Rating
+                    Survey Rating of {{ $official->official_name }}
+                    <span class="text-sm text-gray-500">
+                        {{ $official->designation }}, {{ $official->department}} ({{ $official->district->DSM_DSNM }}).
+                    </span>
                 </h2>
             </div>
 

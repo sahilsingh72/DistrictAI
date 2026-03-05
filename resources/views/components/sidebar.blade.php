@@ -47,13 +47,13 @@
 
         {{-- Coordinator Menu --}}
         @if(Auth::user()->role_id == 2 || Auth::user()->role_id == 3 || Auth::user()->role_id == 5)
-            <div x-data="{ open: {{ request()->routeIs('coordinator.*') ? 'true' : 'false' }} }" class="space-y-1">
+            <div x-data="{ open: {{ request()->routeIs('coordinator.*', 'trainer.*') ? 'true' : 'false' }} }" class="space-y-1">
 
                 <button @click="open = !open"
-                    class="w-full flex items-center justify-between px-4 py-3 rounded {{ request()->routeIs('coordinator.*') ? 'bg-indigo-200 text-indigo-900 font-semibold' : 'text-gray-700 hover:bg-indigo-100' }}">
+                    class="w-full flex items-center justify-between px-4 py-3 rounded {{ request()->routeIs('coordinator.*', 'trainer.*') ? 'bg-indigo-200 text-indigo-900 font-semibold' : 'text-gray-700 hover:bg-indigo-100' }}">
                     <div class="flex items-center gap-3" :class="collapsed ? 'justify-center w-full' : ''">
                         <i class="fas fa-user-friends"></i>
-                        <span x-show="!collapsed">Coordinators</span>
+                        <span x-show="!collapsed">Program Team</span>
                     </div>
                     <svg x-show="!collapsed" :class="open ? 'rotate-90' : ''"
                         class="w-4 h-4 transition-transform duration-200 text-gray-500" fill="none" stroke="currentColor"
@@ -78,8 +78,19 @@
                         <a href="{{ route('coordinator.view') }}"
                             class="transition-all duration-200 ease-in-out hover:translate-x-1 flex items-center gap-3 px-4 py-2 rounded text-sm {{ request()->routeIs('coordinator.*') ? 'bg-indigo-100 font-semibold' : 'text-gray-600 hover:bg-indigo-100' }}"
                             :class="collapsed ? 'justify-center' : ''">
-                            <i class="fas fa-user-check"></i>
-                            <span x-show="!collapsed">View Coordinators</span>
+                            <i class="fas fa-users-cog"></i>
+                            <span x-show="!collapsed">Coordinators</span>
+                        </a>
+                    </div>
+                @endif
+                @if(Auth::user()->role_id == 2)
+                    <div x-show="open" x-collapse class="space-y-1"
+                        :class="collapsed ? 'ml-0' : 'ml-5 pl-3 border-indigo-200'">
+                        <a href="{{ route('trainer.view') }}"
+                            class="transition-all duration-200 ease-in-out hover:translate-x-1 flex items-center gap-3 px-4 py-2 rounded text-sm {{ request()->routeIs('trainer.*') ? 'bg-indigo-100 font-semibold' : 'text-gray-600 hover:bg-indigo-100' }}"
+                            :class="collapsed ? 'justify-center' : ''">
+                            <i class="fas fa-users"></i>
+                            <span x-show="!collapsed">Trainers</span>
                         </a>
                     </div>
                 @endif
@@ -332,7 +343,7 @@
                     <span x-show="!collapsed">Profile</span>
                 </a>
             </div>
-            @if(Auth::user()->role_id == 2)
+            @if(Auth::user()->id == 31)
                 <div x-show="open" x-collapse class="space-y-1"
                     :class="collapsed ? 'ml-0' : 'ml-5 pl-3 border-indigo-200'">
                     <a href="{{ route('register') }}"

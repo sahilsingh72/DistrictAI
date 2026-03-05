@@ -4,7 +4,7 @@
 @section('page-title', 'View | Coordinator')
 @section('content')
 
-    <div class="h-full p-6">
+    <div class="max-w-8xl mx-auto p-6">
 
         {{-- Page Header --}}
         <div class="mb-6">
@@ -18,7 +18,7 @@
 
 
         {{-- Main Content Card --}}
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 h-[calc(100%-80px)] flex flex-col">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col">
 
             {{-- Card Header --}}
             <div class="px-6 py-4 border-b flex items-center justify-between">
@@ -67,7 +67,7 @@
             @endif
 
             {{-- Scrollable Content Area --}}
-            <div class="flex-1 overflow-y-auto p-6">
+            <div class="flex-1 p-6">
                 {{-- Flash Messages --}}
                 @if (session('success'))
                     <div class="mb-4 rounded-md bg-green-50 border border-green-200 p-4 text-green-800">
@@ -126,9 +126,9 @@
                                     <th class="px-4 py-3">Email</th>
                                     <th class="px-4 py-3">Phone</th>
                                     <th class="px-4 py-3">Qualification</th>
-                                    <th class="px-4 py-3">CV</th>
+                                    {{-- <th class="px-4 py-3">CV</th>
                                     <th class="px-4 py-3">Edu Certificate</th>
-                                    <th class="px-4 py-3">Aadhar Card</th>
+                                    <th class="px-4 py-3">Aadhar Card</th> --}}
                                     @if (Auth::user()->role_id == 3)
                                         <th class="px-4 py-3 text-center">Edit</th>
                                     @endif
@@ -154,7 +154,7 @@
                                         <td class="px-4 py-3">{{ $coordinator->email }}</td>
                                         <td class="px-4 py-3">{{ $coordinator->phone }}</td>
                                         <td class="px-4 py-3">{{ $coordinator->highest_qual }}</td>
-                                        <td class="px-4 py-3 text-center">
+                                        {{-- <td class="px-4 py-3 text-center">
                                             @if ($coordinator->cv)
                                                 <a href="{{ Storage::url($coordinator->cv) }}" target="_blank"
                                                     class="text-blue-600 hover:underline">
@@ -188,7 +188,7 @@
                                             @else
                                                 N/A
                                             @endif
-                                        </td>
+                                        </td> --}}
                                         @if (Auth::user()->role_id == 3)
                                             <td class="px-4 py-3 text-center">
                                                 <button onclick="openEditModal({{ $coordinator->coordinator_id }})"
@@ -203,6 +203,7 @@
                             </tbody>
                         </table>
                     </div>
+                    <div id="pagination" class="flex justify-center mt-4"></div>
 
                 </div>
             </div>
@@ -210,7 +211,6 @@
         </div>
 
     </div>
-    {{-- Edit Modal --}}
     {{-- Edit Modal --}}
     <div id="editModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
 
@@ -309,18 +309,6 @@
                                         placeholder="Specify qualification">
                                 </div>
                             </div>
-
-                        </div>
-                    </div>
-
-                    {{-- Documents --}}
-                    <div>
-                        <h4 class="text-md font-semibold text-gray-700 mb-4 border-b pb-2">
-                            Documents
-                        </h4>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">
                                     Photo
@@ -328,6 +316,17 @@
                                 <input type="file" name="photo" accept="image/*" id="edit_photo"
                                     class="w-full border rounded-lg p-2">
                             </div>
+
+                        </div>
+                    </div>
+
+                    {{-- Documents --}}
+                    {{-- <div>
+                        <h4 class="text-md font-semibold text-gray-700 mb-4 border-b pb-2">
+                            Documents
+                        </h4>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">
@@ -354,7 +353,7 @@
                             </div>
 
                         </div>
-                    </div>
+                    </div> --}}
 
                 </div>
 
@@ -453,149 +452,121 @@
     integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
 
 <script>
-    $(document).ready(function() {
-        let rowsPerPage = parseInt($("#rowsPerPage").val());
-        let currentPage = 1;
-        let sortDirection = {}; // keep track of each column's sorting state
 
-        function renderTable() {
-            let searchText = $("#searchInput").val().toLowerCase();
-            let rows = $("#filterTable tbody tr");
-
-            // Filter rows
-            rows.each(function() {
-                let rowText = $(this).text().toLowerCase();
-                $(this).toggle(rowText.indexOf(searchText) > -1);
-            });
-
-            // Pagination
-            let visibleRows = rows.filter(":visible");
-            let totalRows = visibleRows.length;
-            let totalPages = Math.ceil(totalRows / rowsPerPage);
-
-            visibleRows.hide();
-            let start = (currentPage - 1) * rowsPerPage;
-            let end = start + rowsPerPage;
-            visibleRows.slice(start, end).show();
-
-            // Render pagination buttons
-            let pagination = $("#pagination");
-            pagination.empty();
-
-            for (let i = 1; i <= totalPages; i++) {
-                pagination.append(
-                    `<button class="px-3 py-1 border rounded ${i === currentPage ? 'bg-blue-500 text-white' : 'bg-white'} page-btn">${i}</button>`
-                );
-            }
-        }
-
-        // Change rows per page
-        $("#rowsPerPage").on("change", function() {
-            rowsPerPage = parseInt($(this).val());
-            currentPage = 1;
-            renderTable();
-        });
-
-        // Search filter
-        $("#searchInput").on("keyup", function() {
-            currentPage = 1;
-            renderTable();
-        });
-
-        // Pagination click
-        $(document).on("click", ".page-btn", function() {
-            currentPage = parseInt($(this).text());
-            renderTable();
-        });
-
-        // Sorting click
-        $(document).on("click", ".sort", function() {
-            let columnIndex = $(this).data("column");
-            sortDirection[columnIndex] = !sortDirection[columnIndex]; // toggle asc/desc
-            let asc = sortDirection[columnIndex];
-
-            let rows = $("#filterTable tbody tr").get();
-
-            rows.sort(function(a, b) {
-                let A = $(a).children("td").eq(columnIndex).text().toLowerCase();
-                let B = $(b).children("td").eq(columnIndex).text().toLowerCase();
-
-                // numeric check
-                if ($.isNumeric(A) && $.isNumeric(B)) {
-                    return asc ? A - B : B - A;
-                } else {
-                    return asc ? A.localeCompare(B) : B.localeCompare(A);
-                }
-            });
-
-            $.each(rows, function(index, row) {
-                $("#filterTable tbody").append(row);
-            });
-
-            currentPage = 1; // reset pagination after sort
-            renderTable();
-        });
-
-        // Initial render
-        renderTable();
-    });
-</script>
-<script>
-    $(document).ready(function() {
-
-        function loadCoordinators() {
+        function loadCoordinators(page = 1) {
 
             let districtId = $('#districtFilter').val();
             let search = $('#searchInput').val();
+            let rowsPerPage = $('#rowsPerPage').val();
 
             $.ajax({
-                url: "{{ route('coordinator.filter') }}",
+                url: "{{ route('coordinator.filter') }}?page=" + page,
                 type: "GET",
                 data: {
                     district_id: districtId,
-                    search: search
+                    search: search,
+                    rows_per_page: rowsPerPage
                 },
-                success: function(data) {
+                success: function(response) {
 
                     let tableBody = $('#coordinatorTableBody');
                     tableBody.empty();
 
-                    if (data.length === 0) {
+                    if (response.data.length === 0) {
                         tableBody.append(`
-                        <tr>
-                            <td colspan="8" class="text-center py-6 text-gray-500">
-                                No coordinators found.
-                            </td>
-                        </tr>
-                    `);
+                            <tr>
+                                <td colspan="7" class="text-center py-6 text-gray-500">
+                                    No coordinators found.
+                                </td>
+                            </tr>
+                        `);
                         return;
                     }
 
-                    $.each(data, function(index, coordinator) {
+                    $.each(response.data, function(index, coordinator) {
+
+                        let photoHtml = coordinator.photo 
+                            ? `<a href="/storage/${coordinator.photo}" target="_blank">
+                                <img src="/storage/${coordinator.photo}"
+                                class="h-12 w-12 object-cover rounded-full mx-auto">
+                            </a>`
+                            : '-';
+
+                        // let cvHtml = coordinator.cv 
+                        //     ? `<a href="/storage/${coordinator.cv}" target="_blank"><i class="fas fa-eye text-blue-600"></i></a>`
+                        //     : 'N/A';
+
+                        // let aadharHtml = coordinator.aadhar_card 
+                        //     ? `<a href="/storage/${coordinator.aadhar_card}" target="_blank"><i class="fas fa-eye text-blue-600"></i></a>`
+                        //     : 'N/A';
+
+                        // let eduHtml = 'N/A';
+
+                        // if (coordinator.education_certificates) {
+                        //     let certs = coordinator.education_certificates;
+
+                        //     if (typeof certs === "string") {
+                        //         certs = JSON.parse(certs);
+                        //     }
+
+                        //     eduHtml = certs.map(file =>
+                        //         `<a href="/storage/${file}" target="_blank">
+                        //             <i class="fas fa-eye text-blue-600"></i>
+                        //         </a>`
+                        //     ).join('<br>');
+                        // }
 
                         tableBody.append(`
-                        <tr class="hover:bg-gray-50">
-                            <td class="px-4 py-3 text-center">${index + 1}</td>
-                            <td class="px-4 py-3">${coordinator.district?.DSM_DSNM ?? 'N/A'}</td>
-                            <td class="px-4 py-3">${coordinator.coordinator_name}</td>
-                            <td class="px-4 py-3">${coordinator.highest_qual}</td>
-                            <td class="px-4 py-3">${coordinator.address}</td>
-                            <td class="px-4 py-3">${coordinator.email}</td>
-                            <td class="px-4 py-3">${coordinator.phone}</td>
-                        </tr>
-                    `);
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-4 py-3 text-center">${index + 1}</td>
+                                <td class="px-4 py-3">${coordinator.district?.DSM_DSNM ?? 'N/A'}</td>
+                                <td class="px-4 py-3 text-center">${photoHtml}</td>
+                                <td class="px-4 py-3">${coordinator.coordinator_name}</td>
+                                <td class="px-4 py-3">${coordinator.email}</td>
+                                <td class="px-4 py-3">${coordinator.phone}</td>
+                                <td class="px-4 py-3">${coordinator.highest_qual}</td>
+                            </tr>
+                        `);
                     });
+
+                    renderPagination(response);
                 }
             });
         }
 
-        // Trigger on change
-        $('#districtFilter').on('change', loadCoordinators);
+        function renderPagination(response) {
 
-        // Trigger on typing (live search)
-        $('#searchInput').on('keyup', function() {
-            loadCoordinators();
+            let pagination = $('#pagination');
+            pagination.empty();
+
+            for (let i = 1; i <= response.last_page; i++) {
+
+                pagination.append(`
+                    <button onclick="loadCoordinators(${i})"
+                        class="px-3 py-1 mx-1 border rounded
+                        ${i == response.current_page ? 'bg-blue-500 text-white' : 'bg-white'}">
+                        ${i}
+                    </button>
+                `);
+            }
+        }
+
+        $(document).ready(function() {
+
+            loadCoordinators(); // initial load
+
+            $('#districtFilter').on('change', function(){
+                loadCoordinators();
+            });
+
+            $('#searchInput').on('keyup', function(){
+                loadCoordinators();
+            });
+
+            $('#rowsPerPage').on('change', function(){
+                loadCoordinators();
+            });
+
         });
-
-    });
+    
 </script>

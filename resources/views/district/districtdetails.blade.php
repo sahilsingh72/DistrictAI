@@ -36,19 +36,17 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                         @foreach($coordinators as $coordinator)
-                            <div class="group relative bg-gradient-to-br from-indigo-50 to-white 
+                            {{-- <div class="group relative bg-gradient-to-br from-indigo-50 to-white 
                                         border border-indigo-100 rounded-2xl p-5 
                                         shadow-md hover:shadow-2xl transition duration-500 
                                         hover:-translate-y-2">
 
-                                {{-- Glow Overlay --}}
                                 <div class="absolute inset-0 bg-indigo-100 opacity-0 group-hover:opacity-10 rounded-2xl transition"></div>
 
                                 <div class="relative z-10">
 
                                     <div class="flex items-center gap-4">
 
-                                        {{-- Profile Image --}}
                                         <div class="relative">
                                             @if($coordinator->photo)
                                                 <img src="{{ asset('storage/'.$coordinator->photo) }}"
@@ -73,7 +71,6 @@
 
                                     </div>
 
-                                    {{-- Contact Info --}}
                                     <div class="mt-4 space-y-2 text-sm text-gray-600">
 
                                         <div class="flex items-center gap-2">
@@ -84,6 +81,67 @@
                                         <div class="flex items-center gap-2">
                                             <i class="fas fa-phone text-green-500"></i>
                                             <span>{{ $coordinator->phone }}</span>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div> --}}
+                            <div class="group relative bg-white border border-gray-200 
+                                        rounded-2xl p-6 shadow-md hover:shadow-xl 
+                                        transition duration-300 hover:-translate-y-1">
+
+                                {{-- Glow Overlay --}}
+                                <div class="absolute inset-0 bg-indigo-50 opacity-0 
+                                            group-hover:opacity-20 rounded-2xl transition">
+                                </div>
+
+                                <div class="relative z-10 flex flex-col items-center text-center">
+
+                                    {{-- Profile Image --}}
+                                    <div class="mb-4">
+                                        @if($coordinator->photo)
+                                            <img src="{{ asset('storage/'.$coordinator->photo) }}"
+                                                class="w-20 h-20 rounded-full object-cover 
+                                                    border-4 border-white shadow-md mx-auto">
+                                        @else
+                                            <div class="w-20 h-20 rounded-full bg-indigo-200 
+                                                        flex items-center justify-center 
+                                                        text-indigo-700 font-bold text-2xl mx-auto">
+                                                {{ strtoupper(substr($coordinator->coordinator_name,0,1)) }}
+                                            </div>
+                                        @endif
+                                    </div>
+
+                                    {{-- Name --}}
+                                    <h4 class="text-lg font-semibold text-gray-800 break-words">
+                                        {{ $coordinator->coordinator_name }}
+                                    </h4>
+
+                                    {{-- Qualification --}}
+                                    <p class="text-sm text-gray-500 mb-4">
+                                        {{ $coordinator->highest_qual }}
+                                    </p>
+
+                                    {{-- Divider --}}
+                                    <div class="w-full border-t my-3"></div>
+
+                                    {{-- Contact Info --}}
+                                    <div class="w-full space-y-3 text-sm text-gray-600">
+
+                                        <div class="flex items-center gap-2 justify-center">
+                                            <i class="fas fa-envelope text-indigo-500"></i>
+                                            <span class="truncate max-w-[180px]">
+                                                {{ $coordinator->email }}
+                                            </span>
+                                        </div>
+
+                                        <div class="flex items-center gap-2 justify-center">
+                                            <i class="fas fa-phone text-green-500"></i>
+                                            <span>
+                                                {{ $coordinator->phone }}
+                                            </span>
                                         </div>
 
                                     </div>
