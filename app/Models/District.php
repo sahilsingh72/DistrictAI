@@ -10,12 +10,15 @@ class District extends Model
     protected $primaryKey = 'DSM_DSCD'; // primary key
     public $incrementing = false; // because DSM_DSCD is not auto-increment
     protected $keyType = 'string'; // if DSM_DSCD is varchar, use string, else int
+    public $timestamps = false;
     protected $fillable = [
         'DSM_DSCD',
         'DSM_STCD',
         'DSM_DSNM',
         'DSM_training_date',
         'DSM_ZONEID',
+        'confirmation_path', 
+        'confirmation_url',
     ];
 
     public function trainingUploads()

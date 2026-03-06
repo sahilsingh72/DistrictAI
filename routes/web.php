@@ -27,6 +27,8 @@ Route::middleware('auth')->group(function () {
     
     Route::get('/district', [DistrictController::class, 'districtView'])->name('district.view');
     Route::get('/district/{id}/details', [DistrictController::class, 'districtDetails'])->name('district.details');
+    Route::post('/district/upload-confirmation', [DistrictController::class,'uploadConfirmationLetter'])->name('district.upload.confirmation');
+    Route::post('/district/replace-confirmation', [DistrictController::class,'replaceConfirmationLetter'])->name('district.replace.confirmation');
     
     Route::get('/coordinator/add', [CoordinatorController::class, 'addCoordinator'])->name('coordinator.add');
     Route::post('/coordinator/store', [CoordinatorController::class, 'storeCoordinator'])->name('coordinator.store');

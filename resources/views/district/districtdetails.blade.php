@@ -19,16 +19,17 @@
             <p class="text-sm font-medium opacity-80 badge bg-yellow-300 text-yellow-600 mt-2 inline-block p-2 rounded-md">
                 Training Date:
                 {{ $district->DSM_training_date
-                    ? \Carbon\Carbon::parse($district->DSM_training_date)->format('d M Y')
-                    : 'Not Scheduled' }}
+        ? \Carbon\Carbon::parse($district->DSM_training_date)->format('d M Y')
+        : 'Not Scheduled' }}
             </p>
         </div>
 
-        @if(Auth::user()->role_id != 1 )
+        @if(Auth::user()->role_id != 1)
             @if ($coordinators->count() > 0)
                 <div class="bg-white rounded-xl shadow-xl border border-gray-200 p-6 mb-8">
                     <div class="flex items-center justify-between mb-6">
-                        <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2"><i class="fas fa-user-tie text-indigo-600"></i>District Coordinators</h3>
+                        <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2"><i
+                                class="fas fa-user-tie text-indigo-600"></i>District Coordinators</h3>
                         <span class="text-xs bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full">
                             {{ $coordinators->count() }} Assigned
                         </span>
@@ -36,65 +37,13 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                         @foreach($coordinators as $coordinator)
-                            {{-- <div class="group relative bg-gradient-to-br from-indigo-50 to-white 
-                                        border border-indigo-100 rounded-2xl p-5 
-                                        shadow-md hover:shadow-2xl transition duration-500 
-                                        hover:-translate-y-2">
-
-                                <div class="absolute inset-0 bg-indigo-100 opacity-0 group-hover:opacity-10 rounded-2xl transition"></div>
-
-                                <div class="relative z-10">
-
-                                    <div class="flex items-center gap-4">
-
-                                        <div class="relative">
-                                            @if($coordinator->photo)
-                                                <img src="{{ asset('storage/'.$coordinator->photo) }}"
-                                                    class="w-16 h-16 rounded-full object-cover border-4 border-white shadow-md">
-                                            @else
-                                                <div class="w-16 h-16 rounded-full bg-indigo-200 
-                                                            flex items-center justify-center text-indigo-700 font-bold text-xl">
-                                                    {{ strtoupper(substr($coordinator->coordinator_name,0,1)) }}
-                                                </div>
-                                            @endif
-                                        </div>
-
-                                        <div>
-                                            <h4 class="text-md font-semibold text-gray-800">
-                                                {{ $coordinator->coordinator_name }}
-                                            </h4>
-
-                                            <p class="text-sm text-gray-500">
-                                                {{ $coordinator->highest_qual }}
-                                            </p>
-                                        </div>
-
-                                    </div>
-
-                                    <div class="mt-4 space-y-2 text-sm text-gray-600">
-
-                                        <div class="flex items-center gap-2">
-                                            <i class="fas fa-envelope text-indigo-500"></i>
-                                            <span>{{ $coordinator->email }}</span>
-                                        </div>
-
-                                        <div class="flex items-center gap-2">
-                                            <i class="fas fa-phone text-green-500"></i>
-                                            <span>{{ $coordinator->phone }}</span>
-                                        </div>
-
-                                    </div>
-
-                                </div>
-
-                            </div> --}}
                             <div class="group relative bg-white border border-gray-200 
-                                        rounded-2xl p-6 shadow-md hover:shadow-xl 
-                                        transition duration-300 hover:-translate-y-1">
+                                                        rounded-2xl p-6 shadow-md hover:shadow-xl 
+                                                        transition duration-300 hover:-translate-y-1">
 
                                 {{-- Glow Overlay --}}
                                 <div class="absolute inset-0 bg-indigo-50 opacity-0 
-                                            group-hover:opacity-20 rounded-2xl transition">
+                                                            group-hover:opacity-20 rounded-2xl transition">
                                 </div>
 
                                 <div class="relative z-10 flex flex-col items-center text-center">
@@ -102,14 +51,13 @@
                                     {{-- Profile Image --}}
                                     <div class="mb-4">
                                         @if($coordinator->photo)
-                                            <img src="{{ asset('storage/'.$coordinator->photo) }}"
-                                                class="w-20 h-20 rounded-full object-cover 
-                                                    border-4 border-white shadow-md mx-auto">
+                                            <img src="{{ asset('storage/' . $coordinator->photo) }}" class="w-20 h-20 rounded-full object-cover 
+                                                                        border-4 border-white shadow-md mx-auto">
                                         @else
                                             <div class="w-20 h-20 rounded-full bg-indigo-200 
-                                                        flex items-center justify-center 
-                                                        text-indigo-700 font-bold text-2xl mx-auto">
-                                                {{ strtoupper(substr($coordinator->coordinator_name,0,1)) }}
+                                                                            flex items-center justify-center 
+                                                                            text-indigo-700 font-bold text-2xl mx-auto">
+                                                {{ strtoupper(substr($coordinator->coordinator_name, 0, 1)) }}
                                             </div>
                                         @endif
                                     </div>
@@ -156,7 +104,7 @@
                 </div>
             @endif
         @endif
-            
+
         {{-- Upload Progress Tracker --}}
         <div class="bg-white rounded-xl shadow-xl border p-6 mb-8">
             @php
@@ -226,15 +174,12 @@
                     @php
                         $isUploaded = isset($uploads[$key]);
                     @endphp
-                    <a 
-                        @if(Auth::user()->role_id == 3)
-                            href="{{ $data['route'] }}"
-                        @endif
+                    <a @if(Auth::user()->role_id == 3) href="{{ $data['route'] }}" @endif
                         class="flex flex-col items-center text-center transition transform hover:scale-105">
 
                         {{-- Circle Icon --}}
                         <div class="w-12 h-12 flex items-center justify-center rounded-full
-                        {{ $isUploaded ? 'bg-green-100 hover:bg-green-200' : 'bg-gray-200 hover:bg-gray-300' }}">
+                                {{ $isUploaded ? 'bg-green-100 hover:bg-green-200' : 'bg-gray-200 hover:bg-gray-300' }}">
 
                             @if($isUploaded)
                                 <i class="fas fa-check text-green-600 text-lg"></i>
@@ -245,7 +190,7 @@
                         </div>
 
                         <p class="text-xs mt-2 font-medium
-                        {{ $isUploaded ? 'text-green-700' : 'text-gray-400' }}">
+                                {{ $isUploaded ? 'text-green-700' : 'text-gray-400' }}">
                             {{ $data['label'] }}
                         </p>
                     </a>
@@ -256,7 +201,7 @@
         </div>
 
         {{-- PARTICIPANT RATING SECTION --}}
-        @if(Auth::user()->role_id != 1 )
+        @if(Auth::user()->role_id != 1)
             <div class="bg-white rounded-xl shadow-xl border p-6 mb-8">
 
                 <h3 class="text-lg font-semibold text-gray-700 mb-6 text-center">
@@ -277,12 +222,13 @@
                                 <h4 class="font-semibold text-gray-700">
                                     Feedback Rating
                                 </h4>
-                                <span class="text-sm font-medium
-                                    {{ $feedbackCount == $participantsCount && $participantsCount > 0 ? 'text-green-600' : 'text-red-500' }}">
+                                <span
+                                    class="text-sm font-medium
+                                            {{ $feedbackCount == $participantsCount && $participantsCount > 0 ? 'text-green-600' : 'text-red-500' }}">
                                     ({{ $feedbackCount }} / {{ $participantsCount }})
                                 </span>
                             </div>
-                        
+
                             <div class="w-full bg-gray-200 rounded-full h-3">
                                 <div class="bg-blue-500 h-3 rounded-full transition-all duration-500"
                                     style="width: {{ $feedbackPercent }}%">
@@ -304,8 +250,9 @@
                                     Survey Rating
                                 </h4>
 
-                                <span class="text-sm font-medium
-                                    {{ $surveyCount == $participantsCount && $participantsCount > 0 ? 'text-green-600' : 'text-red-500' }}">
+                                <span
+                                    class="text-sm font-medium
+                                            {{ $surveyCount == $participantsCount && $participantsCount > 0 ? 'text-green-600' : 'text-red-500' }}">
                                     ({{ $surveyCount }} / {{ $participantsCount }})
                                 </span>
                             </div>
@@ -325,6 +272,150 @@
                 </div>
             </div>
         @endif
+
+        {{-- District Confirmation Letter --}}
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 p-8 mb-8">
+
+            <h3 class="text-xl font-semibold text-gray-800 mb-8 text-center flex items-center justify-center gap-2">
+                District Confirmation Letter
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+
+                {{-- VIEW LETTER --}}
+                <div class="bg-gradient-to-br from-indigo-50 to-white border border-indigo-200 rounded-xl p-6 shadow-sm">
+
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-semibold text-gray-700">Uploaded Confirmation Letter</h4>
+                        @if($district->confirmation_path)
+                            <span class="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full">Uploaded</span>
+                        @else
+                            <span class="text-xs bg-red-100 text-red-600 px-3 py-1 rounded-full">Not Uploaded</span>
+                        @endif
+                    </div>
+
+                    @if($district->confirmation_path)
+                        <div class="flex flex-col items-center py-6">
+                            <div class="w-16 h-16 flex items-center justify-center bg-red-100 rounded-full mb-4">
+                                <i class="fas fa-file-pdf text-red-600 text-2xl"></i>
+                            </div>
+                            <p class="text-sm text-gray-700 font-medium">Confirmation Letter</p>
+
+                            <div class="flex gap-3 mt-4">
+
+                                {{-- View Button --}}
+                                <a href="{{ route('preview.files', [
+                                        'path' => $district->confirmation_path,
+                                        'filename' => 'confirmation_letter'
+                                    ]) }}"
+                                    target="_blank"
+                                    class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700">
+
+                                    <i class="fas fa-eye"></i>
+                                    View
+                                </a>
+
+                                {{-- Edit Button --}}
+                                @if(Auth::user()->role_id == 2)
+                                    <button onclick="openReplaceModal()"
+                                        class="inline-flex items-center gap-2 px-4 py-2 bg-yellow-500 text-white text-sm rounded-lg hover:bg-yellow-600">
+
+                                        <i class="fas fa-edit"></i>
+                                        Replace
+                                    </button>
+                                @endif
+
+                            </div>
+                        </div>
+                    @else
+                        <div class="text-center py-8 text-gray-400">
+                            <i class="fas fa-file-circle-xmark text-4xl mb-2"></i>
+                            <p>No confirmation letter uploaded</p>
+                        </div>
+                    @endif
+                </div>
+
+                {{-- UPLOAD LETTER --}}
+                @if(Auth::user()->id == 35 || Auth::user()->id == 31)
+                    <div class="bg-gradient-to-br from-green-50 to-white border border-green-200 rounded-xl p-6 shadow-sm">
+
+                        <h4 class="font-semibold text-gray-700 mb-4">
+                            Upload Confirmation Letter
+                        </h4>
+
+                        <form method="POST" action="{{ route('district.upload.confirmation') }}" enctype="multipart/form-data">
+                            @csrf
+
+                            <input type="hidden" name="district_id" value="{{ $district->DSM_DSCD }}">
+                            <div class="border-2 border-dashed border-green-300 rounded-xl p-8 text-center">
+                                <div class="flex flex-col items-center">
+                                    <div class="w-16 h-16 flex items-center justify-center bg-green-100 rounded-full mb-4">
+                                        <i class="fas fa-upload text-green-600 text-2xl"></i>
+                                    </div>
+                                    <label class="cursor-pointer bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 text-sm">
+                                        Choose PDF
+                                        <input type="file" name="confirmation_file" accept="application/pdf" class="hidden" required>
+                                    </label>
+                                    <p class="text-xs text-gray-400 mt-3">
+                                        Only PDF allowed
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="mt-5 text-center">
+                                <button type="submit"
+                                    class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm">
+                                    Upload Letter
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                @endif
+            </div>
+        </div>
+        {{-- Replace Confirmation Letter Modal --}}
+        <div id="replaceModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
+            <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold text-gray-800">
+                        Replace Confirmation Letter
+                    </h3>
+                    <button onclick="closeReplaceModal()"
+                        class="text-gray-500 hover:text-red-500">
+                        ✕
+                    </button>
+                </div>
+
+                <form action="{{ route('district.replace.confirmation') }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    <input type="hidden" name="district_id" value="{{ $district->DSM_DSCD }}">
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                        <p class="text-sm text-gray-600 mb-3">
+                            Upload new confirmation letter
+                        </p>
+                        <input type="file"
+                            name="confirmation_file"
+                            accept="application/pdf"
+                            required
+                            class="block w-full text-sm text-gray-500">
+                        <p class="text-xs text-gray-400 mt-2">
+                            Only PDF allowed (Max 5MB)
+                        </p>
+                    </div>
+                    <div class="mt-6 flex justify-end gap-3">
+                        <button type="button"
+                                onclick="closeReplaceModal()"
+                                class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">
+                            Cancel
+                        </button>
+                        <button type="submit"
+                                class="px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
+                            Replace File
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
 
         {{-- Upload Sections --}}
         <div class="space-y-8">
@@ -350,7 +441,7 @@
 
                         <span
                             class="text-xs px-3 py-1 rounded-full
-                                        {{ isset($uploads[$key]) ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600' }}">
+                                                {{ isset($uploads[$key]) ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600' }}">
                             {{ isset($uploads[$key]) ? 'Uploaded' : 'Not Uploaded' }}
                         </span>
                     </div>
@@ -415,3 +506,14 @@
     </div>
 
 @endsection
+<script>
+
+    function openReplaceModal(){
+        document.getElementById('replaceModal').classList.remove('hidden');
+    }
+
+    function closeReplaceModal(){
+        document.getElementById('replaceModal').classList.add('hidden');
+    }
+
+</script>
