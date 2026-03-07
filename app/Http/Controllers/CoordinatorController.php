@@ -41,7 +41,6 @@ class CoordinatorController extends Controller
             'address' => 'required|string|max:500',
             'pincode' => 'required|integer|digits:6',
             'photo' => 'required|image|max:5120',
-            // 'cv'    => 'required|mimes:pdf|max:5120',
         ]);
 
         //  LIMIT CHECK
@@ -66,10 +65,7 @@ class CoordinatorController extends Controller
             ]);
 
             $data = $request->except([
-                // 'education_certificates',
                 'photo',
-                // 'cv',
-                // 'aadhar_card'
             ]);
             
             $data['user_id'] = $user->id;
@@ -86,26 +82,6 @@ class CoordinatorController extends Controller
             if ($request->hasFile('photo')) {
                 $data['photo'] = $request->file('photo')->store($folder, 'public');
             }
-
-            // if ($request->hasFile('cv')) {
-            //     $data['cv'] = $request->file('cv')->store($folder, 'public');
-            // }
-
-            // if ($request->hasFile('aadhar_card')) {
-            //     $data['aadhar_card'] =
-            //         $request->file('aadhar_card')->store($folder, 'public');
-            // }
-
-            // if ($request->hasFile('education_certificates')) {
-
-            //     $certificates = [];
-
-            //     foreach ($request->file('education_certificates') as $file) {
-            //         $certificates[] = $file->store($folder, 'public');
-            //     }
-
-            //     $data['education_certificates'] = $certificates;
-            // }
         
             Coordinator::create($data);
             DB::commit();
@@ -167,7 +143,6 @@ class CoordinatorController extends Controller
             'address' => 'nullable|string|max:500',
             'pincode' => 'nullable|digits:6',
             'photo' => 'nullable|image|max:5120',
-            // 'cv' => 'nullable|mimes:pdf|max:5120',
         ]);
 
         DB::beginTransaction();
@@ -201,44 +176,6 @@ class CoordinatorController extends Controller
                 $data['photo'] = $request->file('photo')->store($folder, 'public');
             }
 
-            // Update CV
-            // if ($request->hasFile('cv')) {
-
-            //     if ($coordinator->cv && Storage::disk('public')->exists($coordinator->cv)) {
-            //         Storage::disk('public')->delete($coordinator->cv);
-            //     }
-
-            //     $data['cv'] = $request->file('cv')->store($folder, 'public');
-            // }
-
-            // Update Aadhar
-            // if ($request->hasFile('aadhar_card')) {
-
-            //     if ($coordinator->aadhar_card && Storage::disk('public')->exists($coordinator->aadhar_card)) {
-            //         Storage::disk('public')->delete($coordinator->aadhar_card);
-            //     }
-
-            //     $data['aadhar_card'] = $request->file('aadhar_card')->store($folder, 'public');
-            // }
-
-            // Update Education Certificates
-            // if ($request->hasFile('education_certificates')) {
-
-            //     if (!empty($coordinator->education_certificates)) {
-            //         foreach ($coordinator->education_certificates as $file) {
-            //             Storage::disk('public')->delete($file);
-            //         }
-            //     }
-
-            //     $certificates = [];
-
-            //     foreach ($request->file('education_certificates') as $file) {
-            //         $certificates[] = $file->store($folder, 'public');
-            //     }
-
-            //     $data['education_certificates'] = $certificates;
-            // }
-
             $coordinator->update($data);
     
             if ($coordinator->user_id) {
@@ -266,10 +203,18 @@ class CoordinatorController extends Controller
     }
     public function filterCoordinator(Request $request)
     {
+        $user = Auth::user();
+        $roleId = $user->role_id;
+
         $query = Coordinator::with('district');
 
-        if ($request->district_id) {
-            $query->where('dist_id', $request->district_id);
+        if ($roleId == 3) {
+            $query->where('dist_id', $user->district_id);
+        } 
+        else {
+            if ($request->district_id) {
+                $query->where('dist_id', $request->district_id);
+            }
         }
 
         if ($request->search) {
@@ -294,8 +239,6 @@ class CoordinatorController extends Controller
             )
             ->orderBy('coordinator_name')
             ->paginate($rows);
-            // ->limit($rows)
-            // ->get();
 
         return response()->json($coordinators);
     }

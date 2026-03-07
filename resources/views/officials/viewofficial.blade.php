@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Officials')
-@section('page-title', 'View | Officials')
+@section('title', 'Participants')
+@section('page-title', 'View | Participants')
 @section('content')
 
     <div class="max-w-8xl mx-auto p-6">
@@ -9,20 +9,19 @@
         {{-- Page Header --}}
         <div class="mb-6">
             <h2 class="text-2xl font-semibold text-gray-800">
-                View Officials
+                View Participants
             </h2>
             <p class="text-sm text-gray-500 mt-1">
-                View Official details of District AI training programs
+                View participant details of District AI training programs
             </p>
         </div>
-        
         {{-- Main Content Card --}}
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col">
 
             {{-- Card Header --}}
             <div class="px-6 py-4 border-b flex items-center justify-between">
                 <h3 class="text-lg font-medium text-gray-700">
-                    Official Details
+                    Participants Details
                 </h3>
             </div>
 
@@ -58,7 +57,7 @@
 
                 <!-- Search -->
                 <div>
-                    <input type="text" id="searchInput" placeholder="Search by district, official n..."
+                    <input type="text" id="searchInput" placeholder="Search by district, participant n..."
                         class="border-gray-300 rounded p-2 w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-blue-400">
                 </div>
             </div>
@@ -113,7 +112,7 @@
 
                     @if(Auth::user()->role_id == 1 || Auth::user()->role_id == 2 || Auth::user()->role_id == 5)
                         <div id="selectDistrictMessage" class="text-center py-10 text-gray-500 font-medium">
-                            Please select a district to view officials.
+                            Please select a district to view participants.
                         </div>
                     @endif
 
@@ -126,7 +125,7 @@
                                 <tr>
                                     <th class="px-4 py-3">Sno</th>
                                     <th class="px-4 py-3">District</th>
-                                    <th class="px-4 py-3">Official's Name</th>
+                                    <th class="px-4 py-3">Participant's Name</th>
                                     <th class="px-4 py-3">Designation</th>
                                     <th class="px-4 py-3">Department</th>
                                     <th class="px-4 py-3">Email</th>
@@ -186,7 +185,7 @@
             {{-- Header --}}
             <div class="px-6 py-4 border-b flex items-center justify-between bg-gray-50">
                 <h3 class="text-xl font-semibold text-gray-800">
-                    Edit Official Details
+                    Edit Participant Details
                 </h3>
 
                 <button onclick="closeEditModal()" class="text-gray-500 hover:text-red-500 transition text-lg">
@@ -211,7 +210,7 @@
 
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    Official's Name
+                                    Participant's Name
                                 </label>
                                 <input type="text" name="official_name" id="edit_official_name"
                                     class="w-full rounded-lg border-gray-300 focus:ring-indigo-500 focus:border-indigo-500 p-2">

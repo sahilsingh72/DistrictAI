@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Officials')
-@section('page-title', 'Import | Officials')
+@section('title', 'Participant')
+@section('page-title', 'Import | Participant')
 @section('content')
 
     <div class="h-full p-6">
@@ -9,10 +9,10 @@
         {{-- Page Header --}}
         <div class="mb-6">
             <h2 class="text-2xl font-semibold text-gray-800">
-                Import Official
+                Import Participants
             </h2>
             <p class="text-sm text-gray-500 mt-1">
-                Import official details for District AI training programs
+                Import participant details for District AI training programs
             </p>
         </div>
 
@@ -23,7 +23,7 @@
             {{-- Card Header --}}
             <div class="px-6 py-4 border-b flex items-center justify-between">
                 <h3 class="text-lg font-medium text-gray-700">
-                    Official Details
+                    Participant Details
                 </h3>
 
                 {{-- Actions --}}
@@ -35,7 +35,7 @@
                     </a>
                     <a href="{{ route('official.view') }}">
                         <button class="px-4 py-2 text-sm bg-indigo-600 text-white rounded hover:bg-indigo-700">
-                            <i class="fas fa-list"> </i> View Officials
+                            <i class="fas fa-list"> </i> View Participants
                         </button>
                     </a>
                 </div>
@@ -104,7 +104,7 @@
                         <button type="submit"
                             class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
                             <i class="fas fa-file-excel mr-1"></i>
-                            Import Officials
+                            Import Participants
                         </button>
                     </form>
 

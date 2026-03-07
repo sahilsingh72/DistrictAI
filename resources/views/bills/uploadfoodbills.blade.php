@@ -108,17 +108,46 @@
                                 </label>
 
                                 <input type="date" id="training_date" name="training_date" readonly class="w-full rounded-md border-gray-300 bg-gray-100 shadow-sm
-                                                cursor-not-allowed p-2">
+                                                        cursor-not-allowed p-2">
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Amount (₹) <span class="text-red-500">*</span></label>
-                                <input type="number"
-                                    name="amount"
-                                    class="border p-2 rounded w-full amountInput border-gray-300"
-                                    placeholder="Amount (Max ₹37,500)"
-                                    max="37500"
-                                    min="1"
-                                    required>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    Food Bill Amount (₹)
+                                </label>
+
+                                <input type="number" name="amount" value="{{ $allowedAmount }}" readonly
+                                    class="border p-2 rounded w-full bg-gray-100 cursor-not-allowed">
+                                <p class="text-xs text-gray-500 m-2">Auto calculated based on training members</p>
+                                <div class="bg-gray-50 border rounded-lg p-2 text-sm text-gray-700">
+
+                                    <h4 class="font-semibold mb-2 text-center text-gray-800">Training Participants Summary</h4>
+
+                                    <div class="grid grid-cols-3 gap-4 text-center">
+
+                                        <div>
+                                            <span class="font-medium text-indigo-600">{{ $coordinatorCount }}</span>
+                                            <p class="text-xs text-gray-500">Coordinators</p>
+                                        </div>
+
+                                        <div>
+                                            <span class="font-medium text-indigo-600">{{ $trainerCount }}</span>
+                                            <p class="text-xs text-gray-500">Trainers</p>
+                                        </div>
+
+                                        <div>
+                                            <span class="font-medium text-indigo-600">{{ $participantCount }}</span>
+                                            <p class="text-xs text-gray-500">Participants</p>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="mt-3 text-xs text-gray-500 text-center">
+                                        <b>Amount:</b> ₹(750 × {{ $coordinatorCount }}) +
+                                        (750 × {{ $trainerCount }}) +
+                                        (750 × {{ $participantCount }})
+                                    </div>
+
+                                </div>
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">
@@ -135,7 +164,7 @@
                         {{-- Action Buttons --}}
                         <div class="flex items-center gap-4">
                             <button type="submit" class="px-6 py-2 bg-green-600 text-white rounded-md
-                                               hover:bg-green-700 transition">
+                                                       hover:bg-green-700 transition">
                                 <i class="fas fa-upload mr-1"></i>
                                 Submit Food Bill
                             </button>

@@ -126,9 +126,6 @@
                                     <th class="px-4 py-3">Email</th>
                                     <th class="px-4 py-3">Phone</th>
                                     <th class="px-4 py-3">Qualification</th>
-                                    {{-- <th class="px-4 py-3">CV</th>
-                                    <th class="px-4 py-3">Edu Certificate</th>
-                                    <th class="px-4 py-3">Aadhar Card</th> --}}
                                     @if (Auth::user()->role_id == 3)
                                         <th class="px-4 py-3 text-center">Edit</th>
                                     @endif
@@ -154,41 +151,6 @@
                                         <td class="px-4 py-3">{{ $coordinator->email }}</td>
                                         <td class="px-4 py-3">{{ $coordinator->phone }}</td>
                                         <td class="px-4 py-3">{{ $coordinator->highest_qual }}</td>
-                                        {{-- <td class="px-4 py-3 text-center">
-                                            @if ($coordinator->cv)
-                                                <a href="{{ Storage::url($coordinator->cv) }}" target="_blank"
-                                                    class="text-blue-600 hover:underline">
-                                                    <i class="fas fa-eye"></i>
-                                                </a>
-                                            @else
-                                                N/A
-                                            @endif
-                                        </td>
-                                        <td class="px-4 py-3 text-center">
-                                            @if (!empty($coordinator->education_certificates))
-                                                @foreach ($coordinator->education_certificates as $certificate)
-                                                    <div>
-                                                        <a href="{{ Storage::url($certificate) }}" target="_blank"
-                                                            class="text-blue-600 hover:underline text-sm">
-                                                            <i class="fas fa-eye"></i>
-                                                        </a>
-                                                    </div>
-                                                @endforeach
-                                            @else
-                                                N/A
-                                            @endif
-                                        </td>
-
-                                        <td class="px-4 py-3 text-center">
-                                            @if ($coordinator->aadhar_card)
-                                                <a href="{{ Storage::url($coordinator->aadhar_card) }}" target="_blank"
-                                                    class="text-blue-600 hover:underline">
-                                                    <i class="fas fa-eye"></i>
-                                                </a>
-                                            @else
-                                                N/A
-                                            @endif
-                                        </td> --}}
                                         @if (Auth::user()->role_id == 3)
                                             <td class="px-4 py-3 text-center">
                                                 <button onclick="openEditModal({{ $coordinator->coordinator_id }})"
@@ -319,42 +281,6 @@
 
                         </div>
                     </div>
-
-                    {{-- Documents --}}
-                    {{-- <div>
-                        <h4 class="text-md font-semibold text-gray-700 mb-4 border-b pb-2">
-                            Documents
-                        </h4>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    CV (PDF)
-                                </label>
-                                <input type="file" name="cv" accept=".pdf" id="edit_cv"
-                                    class="w-full border rounded-lg p-2">
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    Education Certificates
-                                </label>
-                                <input type="file" name="education_certificates[]" accept=".pdf" multiple
-                                    id="edit_education_certificates" class="w-full border rounded-lg p-2">
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    Aadhaar Card (PDF)
-                                </label>
-                                <input type="file" name="aadhar_card" accept=".pdf" id="edit_aadhar_card"
-                                    class="w-full border rounded-lg p-2">
-                            </div>
-
-                        </div>
-                    </div> --}}
-
                 </div>
 
                 {{-- Footer --}}
@@ -450,7 +376,9 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"
     integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
-
+<script>
+    const userRole = {{ Auth::user()->role_id }};
+</script>
 <script>
 
         function loadCoordinators(page = 1) {
@@ -492,39 +420,29 @@
                             </a>`
                             : '-';
 
-                        // let cvHtml = coordinator.cv 
-                        //     ? `<a href="/storage/${coordinator.cv}" target="_blank"><i class="fas fa-eye text-blue-600"></i></a>`
-                        //     : 'N/A';
+                        let editColumn = '';
 
-                        // let aadharHtml = coordinator.aadhar_card 
-                        //     ? `<a href="/storage/${coordinator.aadhar_card}" target="_blank"><i class="fas fa-eye text-blue-600"></i></a>`
-                        //     : 'N/A';
-
-                        // let eduHtml = 'N/A';
-
-                        // if (coordinator.education_certificates) {
-                        //     let certs = coordinator.education_certificates;
-
-                        //     if (typeof certs === "string") {
-                        //         certs = JSON.parse(certs);
-                        //     }
-
-                        //     eduHtml = certs.map(file =>
-                        //         `<a href="/storage/${file}" target="_blank">
-                        //             <i class="fas fa-eye text-blue-600"></i>
-                        //         </a>`
-                        //     ).join('<br>');
-                        // }
+                        if (userRole == 3) {
+                            editColumn = `
+                                <td class="px-4 py-3 text-center">
+                                    <button onclick="openEditModal(${coordinator.coordinator_id})"
+                                        class="px-3 py-1 bg-yellow-500 text-white rounded hover:bg-yellow-600">
+                                        Edit
+                                    </button>
+                                </td>
+                            `;
+                        }
 
                         tableBody.append(`
                             <tr class="hover:bg-gray-50">
-                                <td class="px-4 py-3 text-center">${index + 1}</td>
+                                <td class="px-4 py-3 text-center">${(response.current_page - 1) * response.per_page + index + 1}</td>
                                 <td class="px-4 py-3">${coordinator.district?.DSM_DSNM ?? 'N/A'}</td>
                                 <td class="px-4 py-3 text-center">${photoHtml}</td>
                                 <td class="px-4 py-3">${coordinator.coordinator_name}</td>
                                 <td class="px-4 py-3">${coordinator.email}</td>
                                 <td class="px-4 py-3">${coordinator.phone}</td>
                                 <td class="px-4 py-3">${coordinator.highest_qual}</td>
+                                ${editColumn}
                             </tr>
                         `);
                     });
@@ -553,7 +471,7 @@
 
         $(document).ready(function() {
 
-            loadCoordinators(); // initial load
+            loadCoordinators(); 
 
             $('#districtFilter').on('change', function(){
                 loadCoordinators();

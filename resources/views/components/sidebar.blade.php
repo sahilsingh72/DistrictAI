@@ -45,7 +45,7 @@
             </div>
         </div>
 
-        {{-- Coordinator Menu --}}
+        {{-- program team Menu --}}
         @if(Auth::user()->role_id == 2 || Auth::user()->role_id == 3 || Auth::user()->role_id == 5)
             <div x-data="{ open: {{ request()->routeIs('coordinator.*', 'trainer.*') ? 'true' : 'false' }} }" class="space-y-1">
 
@@ -72,7 +72,7 @@
                         </a>
                     </div>
                 @endif
-                @if(Auth::user()->role_id == 1 || Auth::user()->role_id == 2 || Auth::user()->role_id == 5)
+                @if(Auth::user()->role_id == 2 || Auth::user()->role_id == 5)
                     <div x-show="open" x-collapse class="space-y-1"
                         :class="collapsed ? 'ml-0' : 'ml-5 pl-3 border-indigo-200'">
                         <a href="{{ route('coordinator.view') }}"
@@ -83,7 +83,7 @@
                         </a>
                     </div>
                 @endif
-                @if(Auth::user()->role_id == 2)
+                @if(Auth::user()->role_id == 2 || Auth::user()->role_id == 5)
                     <div x-show="open" x-collapse class="space-y-1"
                         :class="collapsed ? 'ml-0' : 'ml-5 pl-3 border-indigo-200'">
                         <a href="{{ route('trainer.view') }}"
@@ -104,7 +104,7 @@
                     class="w-full flex items-center justify-between px-4 py-3 rounded {{ request()->routeIs('official.*') ? 'bg-indigo-200 text-indigo-900 font-semibold' : 'text-gray-700 hover:bg-indigo-100' }}">
                     <div class="flex items-center gap-3" :class="collapsed ? 'justify-center w-full' : ''">
                         <i class="fas fa-user-tie"></i>
-                        <span x-show="!collapsed">Training Officials</span>
+                        <span x-show="!collapsed">Training Participants</span>
                     </div>
                     <svg x-show="!collapsed" :class="open ? 'rotate-90' : ''"
                         class="w-4 h-4 transition-transform duration-200 text-gray-500" fill="none" stroke="currentColor"
@@ -116,10 +116,10 @@
                     <div x-show="open" x-collapse class="space-y-1"
                         :class="collapsed ? 'ml-0' : 'ml-5 pl-3 border-indigo-200'">
                         <a href="{{ route('official.add') }}"
-                            class="transition-all duration-200 ease-in-out hover:translate-x-1 flex items-center gap-3 px-4 py-2 rounded text-sm {{ request()->routeIs('official.*') ? 'bg-indigo-100 font-semibold' : 'text-gray-600 hover:bg-indigo-100' }}"
+                            class="transition-all duration-200 ease-in-out hover:translate-x-1 flex items-center gap-3 px-4 py-2 rounded text-sm {{ request()->routeIs('official.add') ? 'bg-indigo-100 font-semibold' : 'text-gray-600 hover:bg-indigo-100' }}"
                             :class="collapsed ? 'justify-center' : ''">
                             <i class="fas fa-user-plus"></i>
-                            <span x-show="!collapsed">Add Officials</span>
+                            <span x-show="!collapsed">Add Participants</span>
                         </a>
                     </div>
                 @endif
@@ -127,10 +127,10 @@
                     <div x-show="open" x-collapse class="space-y-1"
                         :class="collapsed ? 'ml-0' : 'ml-5 pl-3 border-indigo-200'">
                         <a href="{{ route('official.view') }}"
-                            class="transition-all duration-200 ease-in-out hover:translate-x-1 flex items-center gap-3 px-4 py-2 rounded text-sm {{ request()->routeIs('official.*') ? 'bg-indigo-100 font-semibold' : 'text-gray-600 hover:bg-indigo-100' }}"
+                            class="transition-all duration-200 ease-in-out hover:translate-x-1 flex items-center gap-3 px-4 py-2 rounded text-sm {{ request()->routeIs('official.view') ? 'bg-indigo-100 font-semibold' : 'text-gray-600 hover:bg-indigo-100' }}"
                             :class="collapsed ? 'justify-center' : ''">
                             <i class="fas fa-users"></i>
-                            <span x-show="!collapsed">View Officials</span>
+                            <span x-show="!collapsed">View Participants</span>
                         </a>
                     </div>
                 @endif
@@ -290,10 +290,10 @@
         @endif
         {{-- Bills --}}
         @if(Auth::user()->role_id == 2 || Auth::user()->role_id == 3 || Auth::user()->role_id == 5)
-            <div x-data="{ open: {{ request()->routeIs('bills.*') ? 'true' : 'false' }} }" class="space-y-1">
+            <div x-data="{ open: {{ request()->routeIs('bills.uploadfoodbills', 'bills.viewfoodbills', 'bills.uploadbannerbills', 'bills.viewbannerbills') ? 'true' : 'false' }} }" class="space-y-1">
 
                 <button @click="open = !open"
-                    class="w-full flex items-center justify-between px-4 py-3 rounded {{ request()->routeIs('bills.*') ? 'bg-indigo-200 text-indigo-900 font-semibold' : 'text-gray-700 hover:bg-indigo-100' }}">
+                    class="w-full flex items-center justify-between px-4 py-3 rounded {{ request()->routeIs('bills.uploadfoodbills', 'bills.viewfoodbills', 'bills.uploadbannerbills', 'bills.viewbannerbills') ? 'bg-indigo-200 text-indigo-900 font-semibold' : 'text-gray-700 hover:bg-indigo-100' }}">
                     <div class="flex items-center gap-3" :class="collapsed ? 'justify-center w-full' : ''">
                         <i class="fas fa-file-invoice-dollar"></i>
                         <span x-show="!collapsed">Finance & Bills</span>
@@ -311,10 +311,24 @@
                         @else
                             href="{{ route('bills.viewfoodbills') }}"
                         @endif
-                        class="transition-all duration-200 ease-in-out hover:translate-x-1 flex items-center gap-3 px-4 py-2 rounded text-sm {{ request()->routeIs('bills.*') ? 'bg-indigo-100 font-semibold' : 'text-gray-600 hover:bg-indigo-100' }}"
+                        class="transition-all duration-200 ease-in-out hover:translate-x-1 flex items-center gap-3 px-4 py-2 rounded text-sm {{ request()->routeIs('bills.uploadfoodbills', 'bills.viewfoodbills') ? 'bg-indigo-100 font-semibold' : 'text-gray-600 hover:bg-indigo-100' }}"
                         :class="collapsed ? 'justify-center' : ''">
                         <i class="fas fa-utensils nav-icon"></i>
                         <span x-show="!collapsed">Food Bills</span>
+                    </a>
+                </div>
+                <div x-show="open" x-collapse class="space-y-1"
+                    :class="collapsed ? 'ml-0' : 'ml-5 pl-3 border-indigo-200'">
+                    <a 
+                        @if(Auth::user()->role_id == 3)
+                            href="{{ route('bills.uploadbannerbills') }}"
+                        @else
+                            href="{{ route('bills.viewbannerbills') }}"
+                        @endif
+                        class="transition-all duration-200 ease-in-out hover:translate-x-1 flex items-center gap-3 px-4 py-2 rounded text-sm {{ request()->routeIs('bills.uploadbannerbills', 'bills.viewbannerbills') ? 'bg-indigo-100 font-semibold' : 'text-gray-600 hover:bg-indigo-100' }}"
+                        :class="collapsed ? 'justify-center' : ''">
+                        <i class="fas fa-print nav-icon"></i>
+                        <span x-show="!collapsed">Banner and AIRmap Bills</span>
                     </a>
                 </div>
             </div>

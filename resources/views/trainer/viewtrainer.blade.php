@@ -44,13 +44,15 @@
                         </select>
                     </div>
                 </div>
-                <div class="flex items-center gap-2">
-                    <a href="{{ route('trainer.add') }}">
-                        <button class="px-4 py-2 text-sm bg-green-600 text-white rounded hover:bg-green-700">
-                            <i class="fas fa-user-plus"> </i> Add Trainer
-                        </button>
-                    </a>
-                </div>
+                @if (Auth::user()->role_id == 2)
+                    <div class="flex items-center gap-2">
+                        <a href="{{ route('trainer.add') }}">
+                            <button class="px-4 py-2 text-sm bg-green-600 text-white rounded hover:bg-green-700">
+                                <i class="fas fa-user-plus"> </i> Add Trainer
+                            </button>
+                        </a>
+                    </div>
+                @endif
             </div>
 
             {{-- Scrollable Content Area --}}

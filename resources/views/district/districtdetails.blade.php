@@ -316,7 +316,7 @@
                                 </a>
 
                                 {{-- Edit Button --}}
-                                @if(Auth::user()->role_id == 2)
+                                @if(Auth::user()->id == 35 || Auth::user()->id == 31)
                                     <button onclick="openReplaceModal()"
                                         class="inline-flex items-center gap-2 px-4 py-2 bg-yellow-500 text-white text-sm rounded-lg hover:bg-yellow-600">
 

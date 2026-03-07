@@ -103,6 +103,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/bills/view/foodbills', [BillController::class, 'viewFoodBills'])->name('bills.viewfoodbills');
     Route::put('/food-bills/{id}', [BillController::class, 'updateFoodBills']);
     Route::get('/camp-expense/{id}/delete', [BillController::class, 'campExpenseDelete'])->name('camp.expense.delete');
+    
+    Route::get('/bills/upload/bannerbills', [BillController::class, 'uploadBannerBills'])->name('bills.uploadbannerbills');
+    Route::post('/bills/upload/bannerbills', [BillController::class, 'storeBannerBills'])->name('bills.storebannerbills');
+    Route::get('/bills/view/bannerbills', [BillController::class, 'viewBannerBills'])->name('bills.viewbannerbills');
+    Route::put('/banner-bills/{id}', [BillController::class, 'updateBannerBills']);
 
     Route::post('/camp-expense/{id}/approve', [BillController::class, 'CampExpenseapprove'])->name('camp.expense.approve');
     Route::post('/camp-expense/{id}/reject', [BillController::class, 'CampExpensereject'])->name('camp.expense.reject');

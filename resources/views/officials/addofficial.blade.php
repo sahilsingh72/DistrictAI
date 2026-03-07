@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Officials')
-@section('page-title', 'Add | Officials')
+@section('title', 'Participants')
+@section('page-title', 'Add | Participants')
 @section('content')
 
     <div class="max-w-8xl mx-auto p-6">
@@ -9,10 +9,10 @@
         {{-- Page Header --}}
         <div class="mb-6">
             <h2 class="text-2xl font-semibold text-gray-800">
-                Add Official
+                Add Participants
             </h2>
             <p class="text-sm text-gray-500 mt-1">
-                Add new official details for District AI training programs
+                Add new participant details for District AI training programs
             </p>
         </div>
 
@@ -23,19 +23,19 @@
             {{-- Card Header --}}
             <div class="px-6 py-4 border-b flex items-center justify-between">
                 <h3 class="text-lg font-medium text-gray-700">
-                    Official Details
+                    Participants Details
                 </h3>
 
                 {{-- Actions --}}
                 <div class="flex items-center gap-2">
                     <a href="{{ route('official.import.page') }}">
                         <button class="px-4 py-2 text-sm bg-green-600 text-white rounded hover:bg-green-700">
-                            <i class="fas fa-file-excel"> </i> Import Officials
+                            <i class="fas fa-file-excel"> </i> Import Participants
                         </button>
                     </a>
                     <a href="{{ route('official.view') }}">
                         <button class="px-4 py-2 text-sm bg-indigo-600 text-white rounded hover:bg-indigo-700">
-                            <i class="fas fa-list"> </i> View Officials
+                            <i class="fas fa-list"> </i> View Participants
                         </button>
                     </a>
                 </div>
@@ -105,7 +105,7 @@
                             {{-- Official Name --}}
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    Official's Name
+                                    Participant's Name
                                 </label>
                                 <input type="text" name="official_name" placeholder="Enter full name (e.g. Rahul Kumar)"
                                     required
@@ -158,7 +158,7 @@
                             <button type="submit" class="px-6 py-2 bg-green-600 text-white rounded-md
                                                        hover:bg-green-700 transition">
                                 <i class="fas fa-user-plus mr-1"></i>
-                                Save Official
+                                Save Participant
                             </button>
                         </div>
 
