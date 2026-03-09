@@ -136,4 +136,52 @@ class DistrictController extends Controller
 
         return back()->with('success','Confirmation letter replaced successfully.');
     }
+    public function trainingSummary(Request $request)
+    {
+        $districts = District::orderBy('DSM_DSNM')->get();
+
+        $summary = [];
+
+        foreach ($districts as $district) {
+
+            $districtId = $district->DSM_DSCD;
+
+            $uploads = TrainingUpload::where('dist_id', $districtId)
+                ->pluck('file_type')
+                ->unique();
+
+            $participants = Official::where('dist_id',$districtId)->count();
+
+            $feedbackRating = FeedbackRating::whereHas('official', function($q) use ($districtId){
+                $q->where('dist_id',$districtId);
+            })->count();
+
+            $surveyRating = SurveyResponse::whereHas('official', function($q) use ($districtId){
+                $q->where('dist_id',$districtId);
+            })->count();
+
+            $summary[] = [
+                'district_id' => $districtId,
+                'district' => $district->DSM_DSNM,
+                'training_date' => $district->DSM_training_date,
+
+                'attendance' => $uploads->contains('training_attendance'),
+                'photo' => $uploads->contains('training_photo'),
+                'video' => $uploads->contains('training_video'),
+                'feedback_pdf' => $uploads->contains('training_feedback'),
+                'feedback_video' => $uploads->contains('video_feedback'),
+                'survey_pdf' => $uploads->contains('training_survey'),
+                'certificate' => $uploads->contains('training_completion_certificate'),
+
+                'feedback_rating' => $participants > 0 && $feedbackRating == $participants,
+                'survey_rating' => $participants > 0 && $surveyRating == $participants,
+
+                'participants_count' => $participants,
+                'feedback_rating_count' => $feedbackRating,
+                'survey_rating_count' => $surveyRating
+            ];
+        }
+
+        return view('district.trainingsummary', compact('summary'));
+    }
 }

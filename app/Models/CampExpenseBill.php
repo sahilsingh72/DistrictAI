@@ -14,6 +14,8 @@ class CampExpenseBill extends Model
         'uploaded_by',
         'bill_type',
         'training_date',
+        'member',
+        'amount_per_person',
         'amount',
         'bill_path',
         'bill_url',

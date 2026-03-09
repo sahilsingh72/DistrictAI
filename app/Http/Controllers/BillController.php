@@ -32,7 +32,6 @@ class BillController extends Controller
         $coordinatorCount = 0;
         $trainerCount = 0;
         $participantCount = 0;
-        $allowedAmount = 0;
 
         if ($roleId == 3) {
             $district = District::select('DSM_DSCD', 'DSM_DSNM', 'DSM_training_date')
@@ -49,38 +48,31 @@ class BillController extends Controller
 
             $participantCount = Official::where('dist_id',$districtId)->count();
 
-            $allowedAmount =
-                ($coordinatorCount * 750) +
-                ($trainerCount * 750) +
-                ($participantCount * 750);
         }
 
-        return view('bills.uploadfoodbills', compact('district', 'coordinatorCount', 'trainerCount', 'participantCount', 'allowedAmount'));
+        return view('bills.uploadfoodbills', compact('district', 'coordinatorCount', 'trainerCount', 'participantCount'));
     }
 
     public function storeFoodBills(Request $request){
         $request->validate([
             'district' => 'required|integer',
-            'training_date' => 'required|date',  
+            'training_date' => 'required|date',
+            'members' => 'required|integer|min:1|max:45',
+            'amount_per_person' => 'required|numeric|min:1|max:770',
             'food_bill' => 'required|file|mimes:pdf|max:5120',
-
+        ],
+        [
+            'amount_per_person.max' => 'Enter valid amount per person.',
+            'amount_per_person.numeric' => 'Enter valid amount per person.',
         ]);
 
         $userId = Auth::id();
         $districtId = $request->district;
+        
+        $members = $request->members;
+        $amountPerPerson = $request->amount_per_person;
 
-        $coordinatorCount = Coordinator::where('dist_id',$districtId)->count();
-
-        $trainerCount = Trainer::whereHas('districts', function($q) use ($districtId){
-            $q->where('district_id',$districtId);
-        })->count();
-
-        $participantCount = Official::where('dist_id',$districtId)->count();
-
-        $maxAmount =
-            ($coordinatorCount * 750) +
-            ($trainerCount * 750) +
-            ($participantCount * 750);
+        $newAmount = $members * $amountPerPerson;
             
         $distname = District::where('DSM_DSCD', $districtId)->value('DSM_DSNM') ?? 'UnknownDistrict';
 
@@ -88,18 +80,16 @@ class BillController extends Controller
 
         $billType = 'Camp Fooding';
         $trainingDate = $request->training_date;
-        $newAmount = $request->amount;
 
-        $existingTotal = CampExpenseBill::where('dst_id', $districtId)
+        $billExists = CampExpenseBill::where('dst_id', $districtId)
             ->where('bill_type', $billType)
             ->where('training_date', $trainingDate)
-            ->sum('amount');
+            ->exists();
 
-        if (($existingTotal + $newAmount) > $maxAmount)
-        {
+        if ($billExists) {
             return back()->with(
                 'error',
-                "Total food bill amount cannot exceed ₹{$maxAmount}."
+                'Bill is already submitted. If you want to change, please go for edit.'
             );
         }
 
@@ -115,6 +105,8 @@ class BillController extends Controller
             'uploaded_by'   => $userId,
             'bill_type'     => $billType,
             'training_date' => $trainingDate,
+            'member'        => $members,
+            'amount_per_person' => $amountPerPerson,
             'amount'        => $newAmount,
             'bill_path'     => $upload['path'] ?? null,
             'bill_url'      => $upload['url'] ?? null,
@@ -176,8 +168,33 @@ class BillController extends Controller
                 'survey_rating_count'   => $surveyCount,
             ];
         });
+
+        $districtMembers = [];
+
+        foreach ($groupedBills as $districtId => $districtBills) {
+
+            $coordinators = Coordinator::where('dist_id',$districtId)->count();
+
+            $trainers = Trainer::whereHas('districts', function($q) use ($districtId){
+                $q->where('district_id',$districtId);
+            })->count();
+
+            $participants = Official::where('dist_id',$districtId)->count();
+
+            $dlc = 1;
+
+            $fixedMembers = $coordinators + $trainers + $participants + $dlc;
+
+            $districtMembers[$districtId] = [
+                'coordinators' => $coordinators,
+                'trainers' => $trainers,
+                'participants' => $participants,
+                'dlc' => $dlc,
+                'fixedMembers' => $fixedMembers
+            ];
+        }
         
-        return view('bills.viewfoodbills', compact('groupedBills', 'districtProgress', 'districts'));
+        return view('bills.viewfoodbills', compact('groupedBills', 'districtProgress', 'districts', 'districtMembers'));
     }
     public function updateFoodBills(Request $request, $id)
     {
@@ -188,21 +205,19 @@ class BillController extends Controller
         }
 
         $request->validate([
-            'amount' => 'required|numeric|min:1|max:37500',
+            'member' => 'required|integer|min:1|max:45',
+            'amount_per_person' => 'required|numeric|min:1|max:770',
             'bill_file' => 'nullable|file|mimes:pdf|max:5120',
+        ],[
+            'amount_per_person.max' => 'Enter valid amount per person.',
+            'amount_per_person.numeric' => 'Enter valid amount per person.',
         ]);
-
-        $existingTotal = CampExpenseBill::where('dst_id', $bill->dst_id)
-            ->where('bill_type', 'Camp Fooding')
-            ->where('id', '!=', $bill->id)
-            ->sum('amount');
-
-        if (($existingTotal + $request->amount) > 37500) {
-            return back()->withErrors([
-                'amount' => 'Total food bill amount cannot exceed ₹37,500.'
-            ]);
-        }
         
+        $members = $request->member;
+        $amountPerPerson = $request->amount_per_person;
+
+        $totalAmount = $members * $amountPerPerson;
+
         if ($request->hasFile('bill_file')) {
             $districtId = $bill->dst_id;
             $distname = District::where('DSM_DSCD', $districtId)->value('DSM_DSNM') ?? 'UnknownDistrict';
@@ -220,7 +235,9 @@ class BillController extends Controller
             $bill->bill_url  = $upload['url'] ?? $bill->bill_url;
         }
 
-        $bill->amount = $request->amount;
+        $bill->member = $members;
+        $bill->amount_per_person = $amountPerPerson;
+        $bill->amount = $totalAmount;
 
         if ($bill->status === 'Rejected') {
             $bill->status = 'Pending';
@@ -374,7 +391,7 @@ class BillController extends Controller
             ->where('id', '!=', $bill->id)
             ->sum('amount');
 
-        if (($existingTotal + $request->amount) > 37500) {
+        if (($existingTotal + $request->amount) > 1000) {
             return back()->withErrors([
                 'amount' => 'Total bill amount cannot exceed ₹1000.'
             ]);

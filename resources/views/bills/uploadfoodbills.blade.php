@@ -112,17 +112,60 @@
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    Food Bill Amount (₹)
+                                    Total Members <span class="text-red-500">*</span>
                                 </label>
 
-                                <input type="number" name="amount" value="{{ $allowedAmount }}" readonly
+                                <input type="number"
+                                    id="total_members"
+                                    name="members"
+                                    min="1"
+                                    max="45"
+                                    class="border p-2 rounded w-full border-gray-300"
+                                    placeholder="Enter total members"
+                                    required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    Amount Per Member (₹) <span class="text-red-500">*</span>
+                                </label>
+
+                                <input type="number"
+                                    id="amount_per_person"
+                                    name="amount_per_person"
+                                    min="1"
+                                    class="border p-2 rounded w-full border-gray-300"
+                                    placeholder="Enter amount per member"
+                                    required>
+
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    Total Amount (₹)
+                                </label>
+
+                                <input type="number"
+                                    id="total_amount"
+                                    name="amount"
+                                    readonly
                                     class="border p-2 rounded w-full bg-gray-100 cursor-not-allowed">
+
                                 <p class="text-xs text-gray-500 m-2">Auto calculated based on training members</p>
+                            </div> 
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    Food Bill (PDF) <span class="text-red-500">*</span>
+                                </label>
+
+                                <input type="file" name="food_bill" accept=".pdf" required
+                                    class="w-full rounded-md border-gray-300 p-2 border p-2 rounded w-full">
+
+                            </div>
+                            <div>
                                 <div class="bg-gray-50 border rounded-lg p-2 text-sm text-gray-700">
 
-                                    <h4 class="font-semibold mb-2 text-center text-gray-800">Training Participants Summary</h4>
+                                    <h4 class="font-semibold mb-2 text-center text-gray-800">Training Members Summary</h4>
 
-                                    <div class="grid grid-cols-3 gap-4 text-center">
+                                    <div class="grid grid-cols-5 gap-4 text-center">
 
                                         <div>
                                             <span class="font-medium text-indigo-600">{{ $coordinatorCount }}</span>
@@ -133,31 +176,31 @@
                                             <span class="font-medium text-indigo-600">{{ $trainerCount }}</span>
                                             <p class="text-xs text-gray-500">Trainers</p>
                                         </div>
+                                        <div>
+                                            <span class="font-medium text-indigo-600">1</span>
+                                            <p class="text-xs text-gray-500">DLC</p>
+                                        </div>
 
                                         <div>
                                             <span class="font-medium text-indigo-600">{{ $participantCount }}</span>
                                             <p class="text-xs text-gray-500">Participants</p>
                                         </div>
 
+                                        <div>
+                                            <span class="font-medium text-indigo-600" id="buffer_count">0</span>
+                                            <p class="text-xs text-gray-500">Buffer</p>
+                                        </div>
+
                                     </div>
 
-                                    <div class="mt-3 text-xs text-gray-500 text-center">
-                                        <b>Amount:</b> ₹(750 × {{ $coordinatorCount }}) +
-                                        (750 × {{ $trainerCount }}) +
-                                        (750 × {{ $participantCount }})
+                                   <div class="mt-3 text-xs text-gray-500 text-center">
+                                        <b>Amount:</b> ₹<span id="amount_per_head_display">0</span>
+                                        × <span id="member_display">0</span>
+                                        = ₹<span id="total_display">0</span>
                                     </div>
-
                                 </div>
                             </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    Food Bill (PDF) <span class="text-red-500">*</span>
-                                </label>
-
-                                <input type="file" name="food_bill" accept=".pdf" required
-                                    class="w-full rounded-md border-gray-300 p-2 border p-2 rounded w-full">
-
-                            </div>
+                            
                         </div>
                         <div class="border-t my-8"></div>
 
@@ -210,16 +253,58 @@
                 });
         }
 
-        // Admin case – load on change
         if (districtSelect) {
             districtSelect.addEventListener('change', function () {
                 loadTrainingDate(this.value);
             });
         }
 
-        // Role 3 case – auto load on page load
         @if(Auth::user()->role_id == 3 && $district)
             loadTrainingDate('{{ $district->DSM_DSCD }}');
         @endif
+});
+</script>
+<script>
+
+   document.addEventListener("DOMContentLoaded", function(){
+
+    const memberInput = document.getElementById('total_members');
+    const amountInput = document.getElementById('amount_per_person');
+    const totalInput = document.getElementById('total_amount');
+
+    const amountHeadDisplay = document.getElementById('amount_per_head_display');
+    const totalDisplay = document.getElementById('total_display');
+    const memberDisplay = document.getElementById('member_display');
+    const bufferDisplay = document.getElementById('buffer_count');
+
+    const coordinator = {{ $coordinatorCount }};
+    const trainer = {{ $trainerCount }};
+    const participant = {{ $participantCount }};
+    const dlc = 1;
+
+    const fixedMembers = coordinator + trainer + participant + dlc;
+
+    function calculateTotal(){
+
+        let members = parseFloat(memberInput.value) || 0;
+        let amount = parseFloat(amountInput.value) || 0;
+
+        let total = members * amount;
+
+        totalInput.value = total;
+
+        amountHeadDisplay.innerText = amount;
+        totalDisplay.innerText = total;
+        memberDisplay.innerText = members;
+
+        let buffer = members - fixedMembers;
+
+        bufferDisplay.innerText = buffer >= 0 ? buffer : 0;
+
+    }
+
+    memberInput.addEventListener('input', calculateTotal);
+    amountInput.addEventListener('input', calculateTotal);
+
 });
 </script>

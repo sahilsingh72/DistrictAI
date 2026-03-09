@@ -125,7 +125,7 @@
                         'label' => 'Feedback PDF',
                         'route' => route('feedback.uploadfeedback')
                     ],
-                    'feedback_video' => [
+                    'video_feedback' => [
                         'label' => 'Feedback Video',
                         'route' => route('feedback.uploadfeedbackvideo')
                     ],
@@ -426,7 +426,7 @@
                     'training_photo' => 'Training Photos',
                     'training_video' => 'Training Videos',
                     'training_feedback' => 'Training Feedback (PDF)',
-                    'feedback_video' => 'Video Feedback',
+                    'video_feedback' => 'Video Feedback',
                     'training_survey' => 'Training Survey (PDF)',
                     'training_completion_certificate' => 'Completion Certificate'
                 ];

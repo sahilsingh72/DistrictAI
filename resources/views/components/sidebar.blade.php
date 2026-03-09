@@ -288,6 +288,20 @@
                 </div>
             </div>
         @endif
+
+        {{-- Training Summary --}}
+        @if(Auth::user()->role_id == 2 || Auth::user()->role_id == 5)
+            <a href="{{ route('training.summary') }}">
+                <button
+                    class="w-full flex items-center justify-between px-4 py-3 rounded {{ request()->routeIs('training.summary') ? 'bg-indigo-200 text-indigo-900 font-semibold' : 'text-gray-700 hover:bg-indigo-100' }}">
+                    <div class="flex items-center gap-3" :class="collapsed ? 'justify-center w-full' : ''">
+                        <i class="fas fa-tasks"></i>
+                        <span x-show="!collapsed">Training Summary</span>
+                    </div>
+                </button>
+            </a>
+        @endif
+
         {{-- Bills --}}
         @if(Auth::user()->role_id == 2 || Auth::user()->role_id == 3 || Auth::user()->role_id == 5)
             <div x-data="{ open: {{ request()->routeIs('bills.uploadfoodbills', 'bills.viewfoodbills', 'bills.uploadbannerbills', 'bills.viewbannerbills') ? 'true' : 'false' }} }" class="space-y-1">

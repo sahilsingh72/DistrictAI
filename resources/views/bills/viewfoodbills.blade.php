@@ -294,15 +294,67 @@
                                     <td class="px-2 py-3 border border-gray-300 text-center font-medium">
                                         {{ $index + 1 }}</td>
                                     <td colspan="2" class="px-4 py-3 border border-gray-300">
-                                        <strong class="text-sm">{{ $bill->bill_type }}</strong><br>
-                                        <small class="text-muted">
+
+                                        <strong class="text-sm text-gray-800">{{ $bill->bill_type }}</strong>
+                                        <strong class="text-ml text-indigo-600">|</strong>
+
+                                        <small class="text-gray-800">
                                             Applied on:
                                             {{ \Carbon\Carbon::parse($bill->created_at)->format('d-m-Y') }}
                                         </small>
+
+                                        {{-- Training Member Summary --}}
+                                        <div class="mt-1 p-1">
+
+                                            <div class="grid grid-cols-5 text-center text-xs">
+                                                @php
+                                                    $members = $districtMembers[$districtId] ?? [];
+                                                    $buffer = $bill->member - ($members['fixedMembers'] ?? 0);
+                                                @endphp
+                                                <div class="">
+                                                    <div class="text-gray-500">Coordinators</div>
+                                                    <div class="text-indigo-600 font-semibold">
+                                                        {{ $members['coordinators'] ?? 0 }}
+                                                    </div>
+                                                </div>
+
+                                                <div class="">
+                                                    <div class="text-gray-500">Trainers</div>
+                                                    <div class="text-indigo-600 font-semibold">
+                                                        {{ $members['trainers'] ?? 0 }}
+                                                    </div>
+                                                </div>
+
+                                                <div class="">
+                                                    <div class="text-gray-500">DLC</div>
+                                                    <div class="text-indigo-600 font-semibold">
+                                                        1
+                                                    </div>
+                                                </div>
+
+                                                <div class="">
+                                                    <div class="text-gray-500">Participants</div>
+                                                    <div class="text-indigo-600 font-semibold">
+                                                        {{ $members['participants'] ?? 0 }}
+                                                    </div>
+                                                </div>
+
+                                                <div class="">
+                                                    <div class="text-gray-500">Buffer</div>
+                                                    <div class="text-indigo-600 font-semibold">
+                                                        {{ $buffer > 0 ? $buffer : 0 }}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </td>
 
                                     <td class="px-4 py-3 border border-gray-300">
-                                        ₹{{ number_format($bill->amount, 2) }}
+                                    <div class="mt-2 text-center text-xs text-gray-600">
+                                            ₹{{ $bill->amount_per_person }}
+                                            × {{ $bill->member }}<br>
+                                            =<span class="font-semibold text-green-700"> ₹{{ number_format($bill->amount,2) }}</span>
+                                        </div>
                                     </td>
 
 
@@ -339,7 +391,11 @@
                                             @if ($bill->status !== 'Approved')
                                                 {{-- Edit allowed for Pending & Rejected --}}
                                                 <button class="btn btn-sm btn-warning mt-1 p-2"
-                                                    onclick="openEditModal({{ $bill->id }}, '{{ $bill->training_date }}', '{{ $bill->amount }}')" title="Edit Bill">
+                                                    onclick="openEditModal(
+                                                        {{ $bill->id }},
+                                                        '{{ $bill->member }}',
+                                                        '{{ $bill->amount_per_person }}'
+                                                    )" title="Edit Bill">
                                                     <i class="fas fa-edit"></i>
                                                 </button>
                                                 <button class="btn btn-sm btn-danger mt-1 p-2"
@@ -440,7 +496,7 @@
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h5 class="modal-title" id="uploadViewerTitle"></h5>
-                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                <button type="button" class="close" data-bs-dismiss="modal">&times;</button>
                             </div>
 
                             <div class="modal-body">
@@ -465,9 +521,30 @@
             @method('PUT')
 
             <div class="mb-4">
-                <label class="block text-sm mb-1">Amount (₹)</label>
-                <input type="number" name="amount" id="edit_amount"
-                       class="w-full border rounded p-2" required>
+                <label class="block text-sm mb-1">Total Members</label>
+                <input type="number"
+                       name="member"
+                       id="edit_members"
+                       min="1"
+                       max="45"
+                       class="w-full border rounded p-2"
+                       required>
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm mb-1">Amount Per Person (₹)</label>
+                <input type="number"
+                       name="amount_per_person"
+                       id="edit_amount_per_person"
+                       min="1"
+                       class="w-full border rounded p-2"
+                       required>
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm mb-1">Total Amount</label>
+                <input type="number"
+                       id="edit_total_amount"
+                       readonly
+                       class="w-full border rounded p-2 bg-gray-100">
             </div>
 
             <div class="mb-4">
@@ -495,19 +572,43 @@
 @endsection
 
 <script>
-function openEditModal(id, trainingDate, amount) {
+    function openEditModal(id, members, amountPerPerson) {
 
-    document.getElementById('edit_amount').value = amount;
+        document.getElementById('edit_members').value = members;
+        document.getElementById('edit_amount_per_person').value = amountPerPerson;
 
-    document.getElementById('editForm').action = `/food-bills/${id}`;
-    document.getElementById('editModal').classList.remove('hidden');
-    document.getElementById('editModal').classList.add('flex');
-}
+        calculateEditTotal();
 
-function closeEditModal() {
-    document.getElementById('editModal').classList.add('hidden');
-    document.getElementById('editModal').classList.remove('flex');
-}
+        document.getElementById('editForm').action = `/food-bills/${id}`;
+
+        document.getElementById('editModal').classList.remove('hidden');
+        document.getElementById('editModal').classList.add('flex');
+    }
+
+    function closeEditModal() {
+        document.getElementById('editModal').classList.add('hidden');
+        document.getElementById('editModal').classList.remove('flex');
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const memberInput = document.getElementById('edit_members');
+        const amountInput = document.getElementById('edit_amount_per_person');
+        const totalInput = document.getElementById('edit_total_amount');
+
+        function calculateEditTotal() {
+
+            let members = parseFloat(memberInput.value) || 0;
+            let amount = parseFloat(amountInput.value) || 0;
+
+            totalInput.value = members * amount;
+        }
+
+        memberInput.addEventListener('input', calculateEditTotal);
+        amountInput.addEventListener('input', calculateEditTotal);
+
+        window.calculateEditTotal = calculateEditTotal; // expose globally
+    });
 </script>
 
 
