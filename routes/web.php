@@ -54,6 +54,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/official/import', [OfficialController::class, 'importOfficial'])->name('official.import');
 
     Route::get('/officials/rating', [RatingController::class, 'ratingOfficial'])->name('officials.rating');
+    Route::get('/analytics/rating/report', [RatingController::class, 'analyticsReport'])->name('analytics.report');
+    Route::get('/analytics/survey/report', [RatingController::class, 'analyticsSurvey'])->name('analytics.survey');
     // Feedback Rating
     Route::get('/ratings/feedback/{official}', [RatingController::class, 'feedbackForm'])->name('ratings.feedback.form');
     Route::post('/ratings/feedback/store', [RatingController::class, 'feedbackStore'])->name('ratings.feedback.store');

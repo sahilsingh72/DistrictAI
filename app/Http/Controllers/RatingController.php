@@ -8,6 +8,7 @@ use App\Models\FeedbackRating;
 use App\Models\SurveyResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class RatingController extends Controller
 {
@@ -114,5 +115,148 @@ class RatingController extends Controller
 
         return back()->with('success', 'Survey submitted successfully.');
     }
+    public function analyticsReport()
+    {
+        $ratings = FeedbackRating::with('official.district')->get();
+
+        $totalRatings = $ratings->count();
+
+        $avgOverall = $ratings->avg(function ($r) {
+            return collect(range(1,20))->avg(fn($q)=>$r->{'q'.$q});
+        });
+
+        // SECTION AVERAGES
+        $sections = [
+            'Section A' => ['name'=>'Programme Content & Relevance','qs'=>range(1,5)],
+            'Section B' => ['name'=>'Trainer & Delivery','qs'=>range(6,10)],
+            'Section C' => ['name'=>'Logistics & Overall Experience','qs'=>range(11,15)],
+            'Section D' => ['name'=>'Future Interest & Programme Continuation','qs'=>range(16,20)],
+        ];
+
+        $sectionLabels = [];
+        $sectionFullLabels = [];
+        $sectionData = [];
+
+
+        foreach ($sections as $short => $data) {
+
+            $avg = $ratings->avg(function ($r) use ($data) {
+                return collect($data['qs'])->avg(fn($q)=>$r->{'q'.$q});
+            });
+
+            $sectionLabels[] = $short;
+            $sectionFullLabels[] = $data['name'];
+            $sectionData[] = round($avg,2);
+        }
+
+        $questionAvg = [];
+
+        for ($i=1;$i<=20;$i++) {
+            $questionAvg[] = round($ratings->avg("q$i"),2);
+        }
+        
+        // DISTRICT RANKING
+        $districtRatings = $ratings->groupBy(fn($r)=>$r->official->district->DSM_DSNM);
+
+        $districtRanking = [];
+
+        foreach ($districtRatings as $district => $records) {
+
+            $avg = $records->avg(function ($r) {
+                return collect(range(1,20))->avg(fn($q)=>$r->{'q'.$q});
+            });
+
+            $districtRanking[$district] = round($avg,2);
+        }
+
+        arsort($districtRanking);
+
+        return view('ratings.ratinggraph',[
+            'totalRatings'=>$totalRatings,
+            'avgOverall'=>round($avgOverall,2),
+            'sectionLabels'=>$sectionLabels,
+            'sectionFullLabels'=>$sectionFullLabels,
+            'sectionData'=>$sectionData,
+            'questionData'=>$questionAvg,
+            'districtLabels'=>array_keys($districtRanking),
+            'districtData'=>array_values($districtRanking)
+        ]);
+    }
+    public function analyticsSurvey()
+{
+    $responses = SurveyResponse::with('official.district')->get();
+
+    $totalResponses = $responses->count();
+
+    $computer = $responses->groupBy('computer_proficiency')->map->count();
+
+    $heardAI = $responses->groupBy('heard_ai')->map->count();
+
+    $usedAI = $responses->groupBy('used_ai_tool')->map->count();
+
+    $challengeCounts = [];
+    foreach ($responses as $r) {
+        $challenges = $r->work_challenges;
+
+        if (is_string($challenges)) {
+            $challenges = json_decode($challenges, true);
+        }
+
+        foreach ($challenges ?? [] as $c) {
+            $challengeCounts[$c] = ($challengeCounts[$c] ?? 0) + 1;
+        }
+    }
+
+    $interestCounts = [];
+
+foreach ($responses as $r) {
+
+    $areas = $r->interest_areas;
+
+    if (is_string($areas)) {
+        $areas = json_decode($areas, true);
+    }
+
+    foreach ($areas ?? [] as $c) {
+        $interestCounts[$c] = ($interestCounts[$c] ?? 0) + 1;
+    }
+}
+
+    $skillLabels = [
+        "Drafting Communication",
+        "Excel/Data Handling",
+        "Understanding AI",
+        "Digital Tool Usage"
+    ];
+
+    $skillData = [
+        round($responses->avg('drafting_communication'),2),
+        round($responses->avg('excel_data_handling'),2),
+        round($responses->avg('understanding_ai'),2),
+        round($responses->avg('digital_tool_usage'),2),
+    ];
+
+    return view('ratings.surveyanalytics',[
+        'totalResponses'=>$totalResponses,
+
+        'computerLabels'=>$computer->keys()->values()->toArray(),
+        'computerData'=>$computer->values()->toArray(),
+
+        'heardLabels'=>$heardAI->keys()->values()->toArray(),
+        'heardData'=>$heardAI->values()->toArray(),
+
+        'usedLabels'=>$usedAI->keys()->values()->toArray(),
+        'usedData'=>$usedAI->values()->toArray(),
+
+        'challengeLabels'=>array_keys($challengeCounts),
+        'challengeData'=>array_values($challengeCounts),
+
+        'interestLabels'=>array_keys($interestCounts),
+        'interestData'=>array_values($interestCounts),
+
+        'skillLabels'=>$skillLabels,
+        'skillData'=>$skillData
+    ]);
+}
 
 }
