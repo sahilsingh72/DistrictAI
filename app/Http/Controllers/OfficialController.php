@@ -48,7 +48,7 @@ class OfficialController extends Controller
             return back()->with('error', 'District not found.');
         }
 
-        $allowedLimit = $district->participant_count ?? 0;
+        $allowedLimit = $district->participant_count ?? 30;
 
         $currentCount = Official::where('dist_id', $request->dist_id)->count();
 
@@ -169,7 +169,7 @@ class OfficialController extends Controller
                 return back()->with('error', 'District not found.');
             }
 
-            $allowedLimit = $district->participant_count ?? 0;
+            $allowedLimit = $district->participant_count ?? 30;
 
             $currentCount = Official::where('dist_id', $request->dist_id)->count();
 
