@@ -7,15 +7,21 @@
     <div class="max-w-8xl mx-auto p-6">
 
         {{-- Page Header --}}
-        <div class="mb-6">
-            <h2 class="text-2xl font-semibold text-gray-800">
-                Add Participants
-            </h2>
-            <p class="text-sm text-gray-500 mt-1">
-                Add new participant details for District AI training programs
-            </p>
+        <div class="px-3 mb-6 flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-semibold text-gray-800">
+                    Add Participants
+                </h2>
+                <p class="text-sm text-gray-500 mt-1">
+                    Add new participant details for District AI training programs
+                </p>
+            </div>
+            <div>
+                {{-- <p class="text-sm font-medium opacity-80 badge bg-red-500 text-gray-900 mt-2 inline-block p-2 rounded-xl">
+                    Max Participants: {{ $district->participant_count }}
+                </p> --}}
+            </div>
         </div>
-
 
         {{-- Main Content Card --}}
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col">

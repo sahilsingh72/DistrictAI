@@ -16,6 +16,7 @@ class District extends Model
         'DSM_STCD',
         'DSM_DSNM',
         'DSM_training_date',
+        'participant_count',
         'DSM_ZONEID',
         'confirmation_path', 
         'confirmation_url',

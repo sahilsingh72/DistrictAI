@@ -21,7 +21,7 @@ class OfficialController extends Controller
         $districts = collect();
 
         if ($roleId == 3) {
-            $district = District::select('DSM_DSCD', 'DSM_DSNM', 'DSM_training_date')
+            $district = District::select('DSM_DSCD', 'DSM_DSNM', 'DSM_training_date', 'participant_count')
                 ->where('DSM_DSCD', $user->district_id)
                 ->first();
         }else {
@@ -41,7 +41,21 @@ class OfficialController extends Controller
             'email' => 'required|email|unique:officials_mst,email',
             'phone' => 'required|integer|digits:10|unique:officials_mst,phone',
         ]);
-        
+
+        $district = District::where('DSM_DSCD', $request->dist_id)->first();
+
+        if (!$district) {
+            return back()->with('error', 'District not found.');
+        }
+
+        $allowedLimit = $district->participant_count ?? 0;
+
+        $currentCount = Official::where('dist_id', $request->dist_id)->count();
+
+        if ($currentCount >= $allowedLimit) {
+            return back()->with('error', 'Participant limit reached for this district.');
+        }
+            
         Official::create([
             'dist_id' => $request->dist_id,
             'official_name' => $request->official_name,
@@ -51,7 +65,7 @@ class OfficialController extends Controller
             'phone' => $request->phone,
         ])
         ->save();
-        return back()->with('success','Official added successfully.');
+        return back()->with('success','Participant added successfully.');
 
     }
 
@@ -149,6 +163,25 @@ class OfficialController extends Controller
         ]);
 
         try {
+            $district = District::where('DSM_DSCD', $request->dist_id)->first();
+
+            if (!$district) {
+                return back()->with('error', 'District not found.');
+            }
+
+            $allowedLimit = $district->participant_count ?? 0;
+
+            $currentCount = Official::where('dist_id', $request->dist_id)->count();
+
+            $data = Excel::toArray([], $request->file('excel_file'));
+            $excelRows = count($data[0]) - 1;
+
+            if (($currentCount + $excelRows) > $allowedLimit) {
+
+                return back()->with('error',
+                    "Participant limit reached for this district."
+                );
+            }
 
             $import = new OfficialsImport($request->dist_id);
             Excel::import($import, $request->file('excel_file'));
@@ -157,7 +190,7 @@ class OfficialController extends Controller
                 $errorMessages = [];
 
                 foreach ($import->failures() as $failure) {
-                    $row = $failure->row(); // row number
+                    $row = $failure->row();
                     $errors = implode(', ', $failure->errors());
 
                     $errorMessages[] = "Row {$row}: {$errors}";
@@ -166,7 +199,7 @@ class OfficialController extends Controller
                 return back()->withErrors($errorMessages);
             }
 
-            return back()->with('success', 'Officials imported successfully!');
+            return back()->with('success', 'Participants imported successfully!');
 
         } catch (ValidationException $e) {
 

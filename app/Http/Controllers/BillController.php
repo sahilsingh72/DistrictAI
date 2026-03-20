@@ -57,7 +57,7 @@ class BillController extends Controller
         $request->validate([
             'district' => 'required|integer',
             'training_date' => 'required|date',
-            'members' => 'required|integer|min:1|max:45',
+            'members' => 'required|integer|min:1',
             'amount_per_person' => 'required|numeric|min:1|max:770',
             'food_bill' => 'required|file|mimes:pdf|max:5120',
         ],

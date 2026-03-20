@@ -119,7 +119,6 @@
                                     id="total_members"
                                     name="members"
                                     min="1"
-                                    max="45"
                                     class="border p-2 rounded w-full border-gray-300"
                                     placeholder="Enter total members"
                                     required>
