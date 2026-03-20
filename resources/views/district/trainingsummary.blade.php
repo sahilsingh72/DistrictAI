@@ -125,7 +125,7 @@
                                 <a href="{{ route('officials.rating', ['district' => $row['district_id']]) }}"
                                     class="flex flex-col items-center gap-1 hover:underline">
                                     @php
-                                        $rating = $row['feedback_rating_count'];
+                                        $rating = $row['survey_rating_count'];
                                         $participants = $row['participants_count'];
                                     @endphp
                                     @if($rating == 0)

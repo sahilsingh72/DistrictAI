@@ -117,7 +117,10 @@ class RatingController extends Controller
     }
     public function analyticsReport()
     {
-        $ratings = FeedbackRating::with('official.district')->get();
+        // $ratings = FeedbackRating::with('official.district')->get();
+        $ratings = FeedbackRating::whereHas('official.district')
+            ->with('official.district')
+            ->get();;
 
         $totalRatings = $ratings->count();
 
@@ -156,7 +159,10 @@ class RatingController extends Controller
         }
         
         // DISTRICT RANKING
-        $districtRatings = $ratings->groupBy(fn($r)=>$r->official->district->DSM_DSNM);
+        // $districtRatings = $ratings->groupBy(fn($r)=>$r->official->district->DSM_DSNM);
+        $districtRatings = $ratings
+            ->filter(fn($r) => $r->official && $r->official->district)
+            ->groupBy(fn($r) => $r->official->district->DSM_DSNM);
 
         $districtRanking = [];
 

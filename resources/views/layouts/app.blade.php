@@ -17,7 +17,7 @@
 
         <!-- Scripts -->
         <script src="https://cdn.tailwindcss.com"></script>
-        <script src="css\tailwind.min.css"></script>
+        <script rel="stylesheet" src="{{ asset('css/tailwind.min.css') }}"></script>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="bg-gray-100 text-gray-800">

@@ -277,15 +277,17 @@
                         </a>
                     </div>
                 @endif
-                <div x-show="open" x-collapse class="space-y-1"
-                    :class="collapsed ? 'ml-0' : 'ml-5 pl-3 border-indigo-200'">
-                    <a href="{{ route(name: 'analytics.report') }}"
-                        class="transition-all duration-200 ease-in-out hover:translate-x-1 flex items-center gap-3 px-4 py-2 rounded text-sm {{ request()->routeIs('analytics.report') ? 'bg-indigo-100 font-semibold' : 'text-gray-600 hover:bg-indigo-100' }}"
-                        :class="collapsed ? 'justify-center' : ''">
-                        <i class="fas fa-chart-bar nav-icon"></i>
-                        <span x-show="!collapsed">Analytics Report</span>
-                    </a>
-                </div>
+                @if(Auth::user()->role_id == 1 || Auth::user()->role_id == 2 || Auth::user()->role_id == 5)
+                    <div x-show="open" x-collapse class="space-y-1"
+                        :class="collapsed ? 'ml-0' : 'ml-5 pl-3 border-indigo-200'">
+                        <a href="{{ route(name: 'analytics.report') }}"
+                            class="transition-all duration-200 ease-in-out hover:translate-x-1 flex items-center gap-3 px-4 py-2 rounded text-sm {{ request()->routeIs('analytics.report') ? 'bg-indigo-100 font-semibold' : 'text-gray-600 hover:bg-indigo-100' }}"
+                            :class="collapsed ? 'justify-center' : ''">
+                            <i class="fas fa-chart-bar nav-icon"></i>
+                            <span x-show="!collapsed">Analytics Report</span>
+                        </a>
+                    </div>
+                @endif
             </div>
         @endif
 
