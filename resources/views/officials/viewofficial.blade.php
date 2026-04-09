@@ -23,6 +23,11 @@
                 <h3 class="text-lg font-medium text-gray-700">
                     Participants Details
                 </h3>
+                <a href="{{ route('official.export') }}"
+                    class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-700">
+                    <i class="fas fa-file-excel"></i>
+                    Export Excel
+                </a>
             </div>
 
             <div class="px-6 py-4 border-b flex items-center justify-between">
