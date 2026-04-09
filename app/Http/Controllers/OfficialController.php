@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\OfficialsExport;
 use App\Models\District;
 use App\Models\Official;
 use Illuminate\Http\Request;
@@ -256,6 +257,17 @@ class OfficialController extends Controller
         $officials = $query->orderBy('official_name')->get();
 
         return response()->json($officials);
+    }
+
+    public function exportOfficials()
+    {
+        $user = Auth::user();
+        $districtId = $user->role_id == 3 ? $user->district_id : null;
+        $fileName = $districtId
+            ? "participants_district_{$districtId}.xlsx"
+            : 'all_participants.xlsx';
+
+        return Excel::download(new OfficialsExport($districtId), $fileName);
     }
     
 }

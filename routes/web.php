@@ -47,6 +47,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/officials/add', [OfficialController::class, 'addOfficial'])->name('official.add');
     Route::post('/officials/store', [OfficialController::class, 'storeOfficial'])->name('official.store');
     Route::get('/officials/view', [OfficialController::class, 'viewOfficial'])->name('official.view');
+    Route::get('/officials/export', [OfficialController::class, 'exportOfficials'])->name('official.export');
     Route::get('/official/{id}/edit', [OfficialController::class, 'editOfficial']);
     Route::put('/official/{id}/update', [OfficialController::class, 'updateOfficial'])->name('official.update');
     Route::delete('/official/{id}/delete', [OfficialController::class, 'destroy'])->name('official.delete');
